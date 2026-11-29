@@ -18,9 +18,6 @@ import java.util.List;
  ********************************************/
 public class ForNode implements IAstNode {
 
-    /** global counter for labes created by fors **/
-    private static int labelCounter = 0;
-
     /** start value **/
     public IAstNode initExpression;
 
@@ -65,7 +62,7 @@ public class ForNode implements IAstNode {
 		myscope = SymbolTable.SYMBOL_TABLE.pushScope();
         initExpression.analyze(myscope);
         toExpression.analyze(myscope);
-        SymbolTable.SYMBOL_TABLE.putLocalVariable(myscope, iteratorName);
+        SymbolTable.SYMBOL_TABLE.putLocalVariable(myscope, iteratorName, Symbol.VarType.INT);
 		this.toexpr = SymbolTable.SYMBOL_TABLE.putAnonymousVariable(myscope);
 		body.analyze(myscope);
 		SymbolTable.SYMBOL_TABLE.popScope();

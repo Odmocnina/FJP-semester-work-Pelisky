@@ -2,6 +2,7 @@ package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.StoreInstruction;
+import cz.zcu.exceptions.UnknownType;
 import cz.zcu.exceptions.VariableRedeclaration;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
@@ -11,14 +12,14 @@ import java.util.List;
 
 /********************************************
  * Represents a variable declaration node in the abstract syntax tree (AST).
- * This node contains the type, name, and optional assignment expression for a variable.
+ * This node contains the vtype, name, and optional assignment expression for a variable.
  *
  * @author Michael Hladky, Victor Verner
  * @version 1.0
  ********************************************/
 public class VarDeclNode implements IAstNode {
 
-    /** type of the variable **/
+    /** vtype of the variable **/
     public String type;
 
     /** name of the variable **/
@@ -33,7 +34,7 @@ public class VarDeclNode implements IAstNode {
     /**
      * Create new node for declaration of new variable
      *
-     * @param type type of the variable
+     * @param type vtype of the variable
      * @param name name of the variable
      * @param expression assigment of the variable, can be null
      **/
@@ -44,7 +45,7 @@ public class VarDeclNode implements IAstNode {
     }
 
     /**
-     * Analyzes the variable declaration node by checking its type, name, and expression.
+     * Analyzes the variable declaration node by checking its vtype, name, and expression.
      *
      * @param tableOfCurrentScope the current scope for analysis
      * @throws Exception if an error occurs during analysis
@@ -63,7 +64,11 @@ public class VarDeclNode implements IAstNode {
             throw new VariableRedeclaration(this.name);
         }
         // +3 since the first three spots are always reserved
-        SymbolTable.SYMBOL_TABLE.putSymbol(tableOfCurrentScope, new Symbol(0, this.name, Symbol.SymbolType.VARIABLE, tableOfCurrentScope.getLocalVariableCount()+3));
+        try {
+            SymbolTable.SYMBOL_TABLE.putSymbol(tableOfCurrentScope, new Symbol(this.name, Symbol.SymbolType.VARIABLE, Symbol.VarType.valueOf(this.type.toUpperCase()), tableOfCurrentScope.getLocalVariableCount()+3));
+        } catch (IllegalArgumentException e) {
+            throw new UnknownType(this.name, this.type);
+        }
     }
 
     /**
