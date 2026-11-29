@@ -3,6 +3,7 @@ package cz.zcu.ast;
 import cz.zcu.CustomLangBaseVisitor;
 import cz.zcu.CustomLangParser;
 import cz.zcu.ast.nodes.*;
+import cz.zcu.exceptions.TypeMismatch;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -151,7 +152,11 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
         // code in the while loop
         IAstNode body = visit(ctx.block());
 
-        return new WhileNode(condition, body);
+        if (condition instanceof  IAstNodeExpression c) {
+            return new WhileNode(c, body);
+        } else {
+            throw new RuntimeException("Condition of while statement was not an expression");
+        }
     }
 
     /**
@@ -214,7 +219,7 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
      * @return an IntegerNode representing the integer literal
      **/
     @Override
-    public IAstNode visitIntLitExpr(CustomLangParser.IntLitExprContext ctx) {
+    public IAstNodeExpression visitIntLitExpr(CustomLangParser.IntLitExprContext ctx) {
         int value = Integer.parseInt(ctx.INT_LITERAL().getText());
         return new IntegerNode(value);
     }
@@ -246,7 +251,12 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
         IAstNode body = visit(ctx.block());
         String varname = ctx.ID().getText();
 
-        return new ForNode(initExpression, toExpression, body, varname);
+        if ((initExpression instanceof IAstNodeExpression i1) && (toExpression instanceof IAstNodeExpression i2)) {
+            return new ForNode(i1, i2, body, varname);
+        } else {
+            // TODO: better exception
+            throw new RuntimeException("Either init or To were not expressions in a for loop (this shouldn't happen)");
+        }
     }
 
     /**
@@ -286,12 +296,16 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
     public IAstNode visitPrefixExpr(CustomLangParser.PrefixExprContext ctx) {
         String operator = ctx.prefixOp().getText();
 
-        List<IAstNode> operands = new ArrayList<>();
+        List<IAstNodeExpression> operands = new ArrayList<>();
 
         // check if there are any arguments in the parentheses
         if (ctx.argList() != null) {
             for (CustomLangParser.ExprContext exprCtx : ctx.argList().expr()) {
-                operands.add(visit(exprCtx));
+                var tmp = visit(exprCtx);
+                if (tmp instanceof IAstNodeExpression tmp2)
+                    operands.add(tmp2);
+                else
+                    throw new RuntimeException("One of the operands in a prefix operator wasn't an expression (this shouldn't happen)");
             }
         }
 

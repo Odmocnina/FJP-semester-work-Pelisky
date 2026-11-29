@@ -2,6 +2,8 @@ package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.*;
 import cz.zcu.exceptions.NotImplemented;
+import cz.zcu.exceptions.TypeMismatch;
+import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
 import java.util.ArrayList;
@@ -17,7 +19,7 @@ import java.util.List;
 public class WhileNode implements IAstNode {
 
     /** condition for while **/
-    public IAstNode condition;
+    public IAstNodeExpression condition;
 
     /** commands in the while **/
     public IAstNode body;
@@ -30,7 +32,7 @@ public class WhileNode implements IAstNode {
      * @param condition condition for while cycle
      * @param body commands in the while cycle
      **/
-    public WhileNode(IAstNode condition, IAstNode body) {
+    public WhileNode(IAstNodeExpression condition, IAstNode body) {
         this.condition = condition;
         this.body = body;
     }
@@ -47,6 +49,9 @@ public class WhileNode implements IAstNode {
         condition.analyze(myscope); // check if condition is ok
         body.analyze(myscope);     // check if the code inside is ok
         SymbolTable.SYMBOL_TABLE.popScope();
+        if (condition.getExpressionResultType() != Symbol.VarType.BOOL) {
+            throw new TypeMismatch(Symbol.VarType.BOOL.name(),  condition.getExpressionResultType().name());
+        }
     }
 
     /**

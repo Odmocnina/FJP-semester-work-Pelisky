@@ -4,6 +4,7 @@ import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.LodInstruction;
 import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.exceptions.UnknownSymbol;
+import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
 import java.util.List;
@@ -15,10 +16,13 @@ import java.util.List;
  * @author Michael Hladky, Victor Verner
  * @version 1.0
  ********************************************/
-public class IdentificationNode implements IAstNode {
+public class IdentificationNode implements IAstNodeExpression {
 
     /** name of variable/function **/
     public String name;
+
+	// so we don't have to worry about scope later
+	private Symbol.VarType varType;
 
     /**
      * Creates a new identification node with the given name.
@@ -38,9 +42,11 @@ public class IdentificationNode implements IAstNode {
      **/
     @Override
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
-		if (SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name) == null) {
+		var thissym = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name);
+		if (thissym == null) {
 			throw new UnknownSymbol(this.name);
 		}
+		this.varType = thissym.vtype();
     }
 
     /**
@@ -55,4 +61,8 @@ public class IdentificationNode implements IAstNode {
 		return List.of(new LodInstruction(SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name)));
     }
 
+	@Override
+	public Symbol.VarType getExpressionResultType() {
+		return this.varType;
+	}
 }

@@ -19,10 +19,10 @@ import java.util.List;
 public class ForNode implements IAstNode {
 
     /** start value **/
-    public IAstNode initExpression;
+    public IAstNodeExpression initExpression;
 
     /** end value **/
-    public IAstNode toExpression;
+    public IAstNodeExpression toExpression;
 
     /** commands under the for **/
     public IAstNode body;
@@ -44,7 +44,7 @@ public class ForNode implements IAstNode {
      * @param body the commands to execute within the for loop
      * @param iteratorName the name of the variable that will track the current loop value
      **/
-    public ForNode(IAstNode initExpression, IAstNode toExpression, IAstNode body, String iteratorName) {
+    public ForNode(IAstNodeExpression initExpression, IAstNodeExpression toExpression, IAstNode body, String iteratorName) {
         this.initExpression = initExpression;
         this.toExpression = toExpression;
         this.body = body;

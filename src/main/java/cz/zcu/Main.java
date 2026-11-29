@@ -40,7 +40,8 @@ public class Main {
 					var int a := 1;
 					a := 2;
 					// A -> Z+1
-				    while (<(a, 10)) do {
+					// fails on typemismatch exception due to typecheck
+				    while (+(a, 10)) do {
 				    	a := +(a,1);
 				    	WriteLn(+(a, 65));
 				    }
