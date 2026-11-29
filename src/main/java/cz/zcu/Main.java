@@ -36,14 +36,28 @@ public class Main {
         CharStream input = CharStreams.fromString("""
 				Program HelloWorld;
 				
+				Const {
+                     real PI := 3.14;
+                }
+				
 				Code {
 					var int a := 1;
 					a := 2;
 					// A -> Z+1
-				    while (<(a, 10)) do {
-				    	a := +(a,1);
-				    	WriteLn(+(a, 65));
+				   // while (<(a, 10)) do {
+				   // 	a := +(a,1);
+				   // 	WriteLn(+(a, 65));
+				   // }
+				   
+				    var bool b := true;
+				    
+				    if (b) then {
+				        WriteLn(b);
 				    }
+				   
+			//	    for (x: 1 -> 5) do {
+			//	        WriteLn(x);
+			//	    }
 				}""");
 
         // make a tokes from our input code

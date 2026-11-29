@@ -55,7 +55,7 @@ public class AssignNode implements IAstNode {
      *
      * @param tableOfCurrentScope the current scope for code generation
      * @return
-     */
+     **/
     @Override
     public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
         // generate code for the expression on the right side of the assignment

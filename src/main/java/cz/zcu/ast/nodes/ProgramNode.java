@@ -19,6 +19,15 @@ public class ProgramNode implements IAstNode {
     /** name of the program (string after program key word) **/
     public String programName;
 
+    /** block with constants definition **/
+    public List<ConstDeclNode> constants;
+
+    /** block with definition of procedures **/
+    public List<ProcDeclNode> procedures;
+
+    /** block with definition of fuctions **/
+    public List<FuncDeclNode> functions;
+
     /** code block of the program **/
     public IAstNode codeBlock;
 
@@ -28,8 +37,15 @@ public class ProgramNode implements IAstNode {
      * @param programName the name of the program
      * @param codeBlock the code block of the program
      **/
-    public ProgramNode(String programName, IAstNode codeBlock) {
+    public ProgramNode(String programName,
+                       List<ConstDeclNode> constants,
+                       List<ProcDeclNode> procedures,
+                       List<FuncDeclNode> functions,
+                       IAstNode codeBlock) {
         this.programName = programName;
+        this.constants = constants;
+        this.procedures = procedures;
+        this.functions = functions;
         this.codeBlock = codeBlock;
     }
 
