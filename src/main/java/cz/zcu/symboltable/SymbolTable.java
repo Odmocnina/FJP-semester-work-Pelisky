@@ -216,6 +216,22 @@ public class SymbolTable {
 		this.putSymbol(this.currentScope, symbol);
 	}
 
+	/**
+	 * Method for putting a parameter of method into the symbol table. Used for procedures and functions. Parameters
+	 * are over the header of the procedure, so they are stored in negative addresses.
+	 *
+	 * @param scope   Scope to put the parameter in
+	 * @param name    Name of the parameter
+	 * @param type    Type of the parameter
+	 * @param address Address of the parameter
+	 * @return Symbol referencing the parameter
+	 */
+	public Symbol putParameter(Scope scope, String name, Symbol.VarType type, int address) {
+		var res = new Symbol(name, Symbol.SymbolType.VARIABLE, type, address);
+		this.symbolTable.get(scope).put(name, res);
+		return res;
+	}
+
 
 	/**
 	 * Jednoducha trida pro vymezeni nejakeho scope. Slouzi jako prvni klic pro tabulku symbolu {@link SymbolTable}.
@@ -261,7 +277,12 @@ public class SymbolTable {
 				var symbols = SYMBOL_TABLE.symbolTable.get(current);
 				if (symbols != null) {
 					for (Symbol s : symbols.values()) {
-						if (s.stype() == Symbol.SymbolType.VARIABLE) {
+						// check if the type of symbl is variable and if from the view of the current scope it isnt on
+						// negative address (if it is on negative adress its a parameter of method so its not counted as
+						// a local variable, so we dont cout it (var is supoosed to be stored on the stack on adress 3
+						// but the metohd voud count the params -> it would be stored on the stack on adress 3 +
+						// number_of_params)
+						if (s.stype() == Symbol.SymbolType.VARIABLE  && s.address() >= 0) {
 							count++;
 						}
 					}

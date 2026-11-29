@@ -74,13 +74,17 @@ public class ProcDeclNode implements IAstNode {
         // child of the global scope
         procScope = SymbolTable.SYMBOL_TABLE.pushScope(this.name);
 
-        // parameters are local variables with addresses 3, 4, ...
-        for (Parameter p : parameters) {
+        // number of parameters, used for calculating the address of the parameter on the stack
+        int n = parameters.size();
+        for (int i = 0; i < n; i++) {
+            Parameter p = parameters.get(i);
             // check if 2 parameters don't have the same name
             if (SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(procScope, p.name()) != null) {
                 throw new VariableRedeclaration(p.name());
             }
-            SymbolTable.SYMBOL_TABLE.putLocalVariable(procScope, p.name(), Symbol.VarType.valueOf(p.type().toUpperCase()));
+            // parameters are below the frame header: addresses -n, ..., -2, -1
+            SymbolTable.SYMBOL_TABLE.putParameter(procScope, p.name(),
+                    Symbol.VarType.valueOf(p.type().toUpperCase()), -(n - i));
         }
 
         body.analyze(procScope);   // BlockNode pushes its own block under procScope
@@ -98,7 +102,9 @@ public class ProcDeclNode implements IAstNode {
     public List<Instruction> generate(SymbolTable.Scope scope) {
         ArrayList<Instruction> instr = new ArrayList<Instruction>();
         instr.add(entryLabel);
-        instr.add(new IntInstruction(3 + parameters.size())); // header + parameters
+        instr.add(new IntInstruction(3 )); // header of the method (SL - static link (adress of the top of the
+        // stack used for the method), DL - dynamic link (top of the stack of the method that called this method),
+        // RA - return address(adress of the instruction after the call instruction))
         instr.addAll(body.generate(procScope));
         instr.add(new RetInstruction());
         return instr;

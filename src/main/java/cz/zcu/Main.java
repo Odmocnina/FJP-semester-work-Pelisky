@@ -76,6 +76,11 @@ public class Main {
 					a := 2;
 					// A -> Z+1
 					// fails on typemismatch exception due to typecheck
+					
+					procedure2(1, 5);
+					procedure2(a, a);
+					
+					
 				    while (=(a, 10)) do {
 				    	a := +(a,1);
 				    	WriteLn(+(a, 65));

@@ -104,14 +104,15 @@ public class CallNode implements IAstNode {
         int n = arguments.size();
 
         // skip the space for the header (SB, DB, return address) of the new frame
-        instr.add(new IntInstruction(3));
+     //   instr.add(new IntInstruction(3));
         // process parameters
         for (IAstNode arg : arguments) {
             instr.addAll(arg.generate(scope));
         }
         // move the top of the stack back, the values stay there, CAL writes the header below them
-        instr.add(new IntInstruction(-(3 + n)));
+     //   instr.add(new IntInstruction(-(3 + n)));
         instr.add(new CalInstruction(proc.entryLabel.getPar()));
+        instr.add(new IntInstruction(-n)); // remove the parameters from the stack
 
         return instr;
     }
