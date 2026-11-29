@@ -6,8 +6,7 @@ package cz.zcu.codegen.instructions;
  * @author Michael Hladky, Victor Verner
  * @version 1.0
  *******************************************/
-public abstract sealed class Instruction permits CondJumpInstruction, IntInstruction, JumpInstruction, LabelInstruction,
-		LitInstruction, LodInstruction, OperationInstruction, RetInstruction, StoreInstruction, WriteInstruction {
+public abstract sealed class Instruction permits CalInstruction, CondJumpInstruction, IntInstruction, JumpInstruction, LabelInstruction, LitInstruction, LodInstruction, OperationInstruction, RetInstruction, StoreInstruction, WriteInstruction {
 
 	/** operation code of the instruction **/
 	private final String opcode;

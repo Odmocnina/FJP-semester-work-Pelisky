@@ -1,6 +1,11 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
+import cz.zcu.codegen.instructions.IntInstruction;
+import cz.zcu.codegen.instructions.LabelInstruction;
+import cz.zcu.codegen.instructions.RetInstruction;
+import cz.zcu.exceptions.VariableRedeclaration;
+import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,13 +19,19 @@ import java.util.List;
 public class ProcDeclNode implements IAstNode {
 
     /** name of the procedure **/
-    public final String name;
+    public String name;
 
     /** list of parameters of the procedures **/
-    public final List<Parameter> parameters;
+    public List<Parameter> parameters;
 
     /** code of the procedure **/
-    public final BlockNode body;
+    public BlockNode body;
+
+    /** scope of the procedure (parameters), set in analyze **/
+    protected SymbolTable.Scope procScope;
+
+    /** label on the beginning of the procedure code, CAL jumps here **/
+    public LabelInstruction entryLabel;
 
     /**
      * Creates a new node for representing the procedure declaration
@@ -33,15 +44,63 @@ public class ProcDeclNode implements IAstNode {
         this.name = name;
         this.parameters = parameters;
         this.body = body;
+        this.entryLabel = new LabelInstruction("proc_" + name);
     }
 
+    /**
+     * Function that registers its label in the global scope, called for all procedures and function,
+     * before semantic analysis
+     *
+     * @throws VariableRedeclaration exception if the name of the procedure was already defined
+     **/
+    public void declare() throws Exception {
+        var global = SymbolTable.GLOBAL_SCOPE;
+        if (SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(global, this.name) != null) {
+            throw new VariableRedeclaration(this.name);
+        }
+        SymbolTable.SYMBOL_TABLE.putSymbol(global,
+                new Symbol(0, this.name, Symbol.SymbolType.PROCEDURES, -1, this));
+    }
+
+    /**
+     * Creates the scope for the procedure, and check the input parameters
+     *
+     * @param scope the current scope for analysis
+     * @throws VariableRedeclaration if multiple paramters have the same name
+     */
     @Override
     public void analyze(SymbolTable.Scope scope) throws Exception {
-        // TODO: pushScope(name), vložit parametry jako lokální proměnné, analyzovat body, popScope
+        // currentScope is GLOBAL here -> procedure scope is a
+        // child of the global scope
+        procScope = SymbolTable.SYMBOL_TABLE.pushScope(this.name);
+
+        // parameters are local variables with addresses 3, 4, ...
+        for (Parameter p : parameters) {
+            // check if 2 parameters don't have the same name
+            if (SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(procScope, p.name()) != null) {
+                throw new VariableRedeclaration(p.name());
+            }
+            SymbolTable.SYMBOL_TABLE.putLocalVariable(procScope, p.name());
+        }
+
+        body.analyze(procScope);   // BlockNode pushes its own block under procScope
+        SymbolTable.SYMBOL_TABLE.popScope();
     }
 
+    /**
+     * Method for generation PL/0 instruction of the procedure, starts with label that marks the
+     * start of procedure and RET instruction marks its end
+     *
+     * @param scope the current scope for code generation
+     * @return
+     **/
     @Override
     public List<Instruction> generate(SymbolTable.Scope scope) {
-        return new ArrayList<>(); // TODO
+        ArrayList<Instruction> instr = new ArrayList<Instruction>();
+        instr.add(entryLabel);
+        instr.add(new IntInstruction(3 + parameters.size())); // header + parameters
+        instr.addAll(body.generate(procScope));
+        instr.add(new RetInstruction());                      // podle toho, jaký má konstruktor
+        return instr;
     }
 }

@@ -46,5 +46,15 @@ public class SemanticHelper {
         return false;
     }
 
+    /**
+     * Checks if the call is a call of a built-in procedure (not in the symbol table)
+     *
+     * @return true if the called procedure is built-in
+     **/
+    public static boolean isBuiltIn(String identifierName) {
+        return identifierName.equalsIgnoreCase(Constants.READ_PROC)
+                || identifierName.equalsIgnoreCase(Constants.WRITE_PROC);
+    }
+
 
 }

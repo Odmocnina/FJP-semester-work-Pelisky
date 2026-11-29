@@ -17,13 +17,13 @@ import java.util.List;
 public class ConstDeclNode implements IAstNode {
 
     /** type of the constant **/
-    public final String type;
+    public String type;
 
     /** name of the constant **/
-    public final String name;
+    public String name;
 
     /** the constant value or expression that gives the value **/
-    public final IAstNode expression;
+    public IAstNode expression;
 
     /**
      * Creates a new node for the constant declaration

@@ -19,6 +19,12 @@ public class Main {
     /** logger used for logging **/
     private static final Logger logger = LogManager.getLogger();
 
+    /********************************************************
+     * Method responsible for giving location of the error
+     *
+     * @author Michael Hladky, Victor Verner
+     * @version 1.0
+     ********************************************************/
     public static class ThrowingErrorListener extends BaseErrorListener {
         public static final ThrowingErrorListener INSTANCE = new ThrowingErrorListener();
 
@@ -39,10 +45,24 @@ public class Main {
 				Const {
                     int c := 1;
                 }
+				Procedures {
+				    
+				    procedure1() {
+                        WriteLn(67);
+                    }
+				
+				    procedure2(par1: int, par2: int) {
+                        var int t := +(par1, par2);
+                    }
+				}
 				
 				Code {
-				  //  c := 1;
-				 	WriteLn(+(2, c));
+				
+				    var int a := 1;
+				    var int b := 2;
+				    
+				    procedure1();
+			        procedure2(a, b);
 				}""");
 
         // make a tokes from our input code

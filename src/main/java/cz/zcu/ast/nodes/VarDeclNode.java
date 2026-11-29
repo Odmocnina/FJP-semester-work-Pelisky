@@ -80,8 +80,7 @@ public class VarDeclNode implements IAstNode {
      * Function for generation of the PL/0 assembler instructions
      *
      * @param tableOfCurrentScope the current scope for code generation
-     * @return
-     * @throws Exception if an error occurs during code generation
+     * @return list of instructions of the variable declaration
      **/
     @Override
     public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
