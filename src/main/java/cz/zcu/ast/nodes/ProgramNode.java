@@ -1,7 +1,6 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
-import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.symboltable.SymbolTable;
 
 import java.util.List;
@@ -57,6 +56,10 @@ public class ProgramNode implements IAstNode {
      **/
     @Override
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
+        for (ConstDeclNode c : constants) {
+            c.analyze(SymbolTable.GLOBAL_SCOPE);
+        }
+
         if (codeBlock != null) {
             codeBlock.analyze(tableOfCurrentScope);
         }

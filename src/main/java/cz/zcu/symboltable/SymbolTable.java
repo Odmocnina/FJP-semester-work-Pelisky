@@ -2,36 +2,41 @@ package cz.zcu.symboltable;
 
 import java.util.*;
 
-
-/**
- * Tabulka symbolu. Udrzuje v sobe momentalni stav zanoreni pomoci podtridy {@link Scope}.
- */
+/*******************************************************
+ * Class representing symbol table. It holds the state of current state of nesting with its subclass
+ * {@link Scope}
+ *
+ * @author Michael Hladky, Victor Verner
+ * @version 1.0
+ *******************************************************/
 public class SymbolTable {
 	// Potrebujeme vedet, v jake funkci, pripadne v jakem bloku, se nachazime - to zaobaluje Scope
 	// a pak teprve muzeme jednoznacne identifikovat, ktery symbol chceme
 	// TODO: mozna bychom se mohli vykaslat na tuhle toplevel mapu a rovnou presunout mapy dovnitr tridy Scope?
 	private final Map<Scope, Map<String, Symbol>> symbolTable = new HashMap<>();
 
-	/**
-	 * beginning scope, its global
-	 **/
+	/** beginning scope, its global **/
 	private Scope currentScope = GLOBAL_SCOPE;
 
+	/**
+	 * Constructor of the symbol table, creates the HashMap, and sets current scope to global scope
+	 **/
 	private SymbolTable() {
 		this.symbolTable.put(GLOBAL_SCOPE, new HashMap<>());
 	}
 
 
-	/**
-	 * Global scope, here goes all constants, function, procedures
-	 **/
+	/** Global scope, here goes all constants, function, procedures **/
 	public static final Scope GLOBAL_SCOPE = new Scope(null, "Global");
 
-	/**
-	 * Public instance of the singleton, symbol table needs to be seen in whole project so it singleton
-	 **/
+	/** Public instance of the singleton, symbol table needs to be seen in whole project so it singleton **/
 	public static final SymbolTable SYMBOL_TABLE = new SymbolTable();
 
+	/**
+	 * toString method returning string representation of the Symbol Table
+	 *
+	 * @return string representation of the symbol table
+	 **/
 	@Override
 	public String toString() {
 		return "SymbolTable{" +
@@ -177,7 +182,7 @@ public class SymbolTable {
 	 * @param scope Scope to put the variable in
 	 * @param name  Name of the variable
 	 * @return Symbol referencing the local variable
-	 */
+	 **/
 	public Symbol putLocalVariable(Scope scope, String name) {
 		// +3 because of reserved pointers
 		var res = new Symbol(0, name, Symbol.SymbolType.VARIABLE, scope.getLocalVariableCount() + 3);

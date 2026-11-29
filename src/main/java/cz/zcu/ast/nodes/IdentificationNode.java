@@ -2,8 +2,8 @@ package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.LodInstruction;
-import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.exceptions.UnknownSymbol;
+import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
 import java.util.List;
@@ -52,7 +52,14 @@ public class IdentificationNode implements IAstNode {
 	 **/
     @Override
     public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
-		return List.of(new LodInstruction(SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name)));
+        Symbol s = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name);
+
+        // in case of constant give the value
+        if (s.type() == Symbol.SymbolType.CONSTANT) {
+            return s.value().generate(SymbolTable.GLOBAL_SCOPE);
+        }
+
+		return List.of(new LodInstruction(s));
     }
 
 }
