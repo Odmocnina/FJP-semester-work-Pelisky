@@ -1,11 +1,11 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.*;
-import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
-import java.lang.classfile.instruction.LoadInstruction;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,6 +18,7 @@ import java.util.List;
  ********************************************/
 public class ForNode implements IAstNode {
 
+	private static final Logger logger = LogManager.getLogger();
     /** start value **/
     public IAstNodeExpression initExpression;
 
@@ -62,6 +63,9 @@ public class ForNode implements IAstNode {
 		myscope = SymbolTable.SYMBOL_TABLE.pushScope();
         initExpression.analyze(myscope);
         toExpression.analyze(myscope);
+		if (SymbolTable.SYMBOL_TABLE.getSymbol(myscope, iteratorName) != null) {
+			logger.warn("For loop iterator is shadowing an existing symbol '{}'", iteratorName);
+		}
         SymbolTable.SYMBOL_TABLE.putLocalVariable(myscope, iteratorName, Symbol.VarType.INT);
 		this.toexpr = SymbolTable.SYMBOL_TABLE.putAnonymousVariable(myscope);
 		body.analyze(myscope);
