@@ -2,6 +2,7 @@ package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.LitInstruction;
+import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.List;
  * @author Michael Hladky, Victor Verner
  * @version 1.0
  ********************************************/
-public class IntegerNode implements IAstNode {
+public class IntegerNode implements IAstNodeExpression {
 
     /** the number value of the Integer **/
     public int value;
@@ -48,4 +49,9 @@ public class IntegerNode implements IAstNode {
     public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
 		return List.of(new LitInstruction(this.value));
     }
+
+	@Override
+	public Symbol.VarType getExpressionResultType() {
+		return Symbol.VarType.INT;
+	}
 }

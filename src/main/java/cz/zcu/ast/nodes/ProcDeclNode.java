@@ -59,7 +59,7 @@ public class ProcDeclNode implements IAstNode {
             throw new VariableRedeclaration(this.name);
         }
         SymbolTable.SYMBOL_TABLE.putSymbol(global,
-                new Symbol(0, this.name, Symbol.SymbolType.PROCEDURES, -1, this));
+                new Symbol(this.name, Symbol.SymbolType.PROCEDURES, Symbol.VarType.VOID,-1, this));
     }
 
     /**
@@ -80,7 +80,7 @@ public class ProcDeclNode implements IAstNode {
             if (SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(procScope, p.name()) != null) {
                 throw new VariableRedeclaration(p.name());
             }
-            SymbolTable.SYMBOL_TABLE.putLocalVariable(procScope, p.name());
+            SymbolTable.SYMBOL_TABLE.putLocalVariable(procScope, p.name(), Symbol.VarType.valueOf(p.type().toUpperCase()));
         }
 
         body.analyze(procScope);   // BlockNode pushes its own block under procScope

@@ -181,18 +181,19 @@ public class SymbolTable {
 	 *
 	 * @param scope Scope to put the variable in
 	 * @param name  Name of the variable
+	 * @param type  Type of the variable
 	 * @return Symbol referencing the local variable
-	 **/
-	public Symbol putLocalVariable(Scope scope, String name) {
+	 */
+	public Symbol putLocalVariable(Scope scope, String name, Symbol.VarType type) {
 		// +3 because of reserved pointers
-		var res = new Symbol(0, name, Symbol.SymbolType.VARIABLE, scope.getLocalVariableCount() + 3);
+		var res = new Symbol(name, Symbol.SymbolType.VARIABLE, type,scope.getLocalVariableCount() + 3);
 		this.symbolTable.get(scope).put(name, res);
 		return res;
 	}
 
 	/**
-	 * Creates an anonymouse variable which is guaranteed to be unused in the scope.
-	 * Useful for things like loops
+	 * Creates an anonymous variable which is guaranteed to be unused in the scope.
+	 * Useful for things like loops. Defaults to using an int.
 	 *
 	 * @param scope Scope to create the variable in
 	 * @return The symbol referencing the anonymous variable
@@ -203,7 +204,7 @@ public class SymbolTable {
 		while (this.symbolTable.get(scope).containsKey(anonname)) {
 			anonname = "Anonvar " + r.nextInt();
 		}
-		return this.putLocalVariable(scope, anonname);
+		return this.putLocalVariable(scope, anonname, Symbol.VarType.INT);
 	}
 
 	/**
@@ -260,7 +261,7 @@ public class SymbolTable {
 				var symbols = SYMBOL_TABLE.symbolTable.get(current);
 				if (symbols != null) {
 					for (Symbol s : symbols.values()) {
-						if (s.type() == Symbol.SymbolType.VARIABLE) {
+						if (s.stype() == Symbol.SymbolType.VARIABLE) {
 							count++;
 						}
 					}

@@ -52,7 +52,7 @@ public class AssignNode implements IAstNode {
         }
 
         // if the symbol represents constant throw exception
-        if (symbol.type() == Symbol.SymbolType.CONSTANT) {
+        if (symbol.stype() == Symbol.SymbolType.CONSTANT) {
             throw new ConstantAssign("Cannot assign to constant '" + this.identifierName + "'");
         }
 

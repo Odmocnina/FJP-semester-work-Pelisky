@@ -15,10 +15,13 @@ import java.util.List;
  * @author Michael Hladky, Victor Verner
  * @version 1.0
  ********************************************/
-public class IdentificationNode implements IAstNode {
+public class IdentificationNode implements IAstNodeExpression {
 
     /** name of variable/function **/
     public String name;
+
+	// so we don't have to worry about scope later
+	private Symbol.VarType varType;
 
     /**
      * Creates a new identification node with the given name.
@@ -38,9 +41,11 @@ public class IdentificationNode implements IAstNode {
      **/
     @Override
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
-		if (SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name) == null) {
+		var thissym = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name);
+		if (thissym == null) {
 			throw new UnknownSymbol(this.name);
 		}
+		this.varType = thissym.vtype();
     }
 
     /**
@@ -55,11 +60,15 @@ public class IdentificationNode implements IAstNode {
         Symbol s = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name);
 
         // in case of constant give the value
-        if (s.type() == Symbol.SymbolType.CONSTANT) {
+        if (s.stype() == Symbol.SymbolType.CONSTANT) {
             return s.value().generate(SymbolTable.GLOBAL_SCOPE);
         }
 
 		return List.of(new LodInstruction(s));
     }
 
+	@Override
+	public Symbol.VarType getExpressionResultType() {
+		return this.varType;
+	}
 }

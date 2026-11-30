@@ -72,11 +72,14 @@ public class Main {
 				}
 				
 				Code {
-				    var int a := 1;
-				    var int b := 2;
-				    
-				    procedure1();
-			        procedure2(a, c);
+					var int a := 1;
+					a := 2;
+					// A -> Z+1
+					// fails on typemismatch exception due to typecheck
+				    while (=(a, 10)) do {
+				    	a := +(a,1);
+				    	WriteLn(+(a, 65));
+				    }
 				}""");
 
         // make a tokes from our input code

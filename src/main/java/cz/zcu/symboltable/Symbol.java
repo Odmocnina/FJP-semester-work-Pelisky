@@ -2,40 +2,60 @@ package cz.zcu.symboltable;
 
 import cz.zcu.ast.nodes.IAstNode;
 
-/*************************************************************
- * Class representing the entry in the symbol table. {@link SymbolTable}
+/**
+ * {@link SymbolTable} entries. Defines a symbol with everything needed to store it and analyze expressions using it.
  *
- * @param level level where is the symbol declared
- * @param identifier name of the symbol (its name in code)
- * @param type type of what the symbol represents
- * @param address address of where the symbol has its things (if variable then value, if func/proc then address to
- *                its code
+ * @param level      Level of symbol. (TODO: evaluate if actually necessary)
+ * @param identifier Identifier (i.e. name of symbol)
+ * @param stype      Type of the symbol's value - {@link  VarType}
+ * @param address    Address within the given level (remember to add a 3 when calculating to account for call frame)
+ * @param vtype      Type of symbol itself - {@link SymbolType}
  * @param value instance of IAstNode with the value, used for constants, so that we don't have to save constants to
  *              addresses
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
- **************************************************************/
-public record Symbol(int level, String identifier, SymbolType type, int address, IAstNode value) {
-
+ */
+public record Symbol(int level, String identifier, SymbolType stype, int address, VarType vtype, IAstNode value) {
 	/**
-	 * Shorted constructor for variables, function and procedures, constants need to put values, so they use the normal
-	 * constructor, everyone else uses this
+	 * Simpler constructor that sets level as 0 and has a more natural order of arguments.
+	 * Also includes a value field for constant symbols
 	 *
-	 * @param level level where is the symbol declared
-	 * @param identifier name of the symbol (its name in code)
-	 * @param type type of what the symbol represents
-	 * @param address address of where the symbol has its things (if variable then value, if func/proc then address to
-	 *                its code
-	 **/
-	public Symbol(int level, String identifier, SymbolType type, int address) {
-		this(level, identifier, type, address, null);
+	 * @param identifier Identifier (i.e. name of symbol)
+	 * @param stype      Type of the symbol's value - {@link  VarType}
+	 * @param vtype      Type of symbol itself - {@link SymbolType}
+	 * @param address    Address within the given level (remember to add a 3 when calculating to account for call frame)
+	 * @param value		 Value of constant
+	 */
+	public Symbol(String identifier, SymbolType stype, VarType vtype, int address, IAstNode value) {
+		this(0, identifier, stype, address, vtype, value);
 	}
 
-	/***********************************************
-	 * Enum of what the symbols can be (variables, functions, procedures, constants)
-	 ***********************************************/
+	/**
+	 * Simpler constructor that sets level as 0 and has a more natural order of arguments.
+	 * Might become default.
+	 *
+	 * @param identifier Identifier (i.e. name of symbol)
+	 * @param stype      Type of the symbol's value - {@link  VarType}
+	 * @param vtype      Type of symbol itself - {@link SymbolType}
+	 * @param address    Address within the given level (remember to add a 3 when calculating to account for call frame)
+	 */
+	public Symbol(String identifier, SymbolType stype, VarType vtype, int address) {
+		this(0, identifier, stype, address, vtype, null);
+	}
+
+	/**
+	 * Describes the kind of symbols this entry refers to - function, variable etc.
+	 */
 	public enum SymbolType {
 		VARIABLE, FUNCTION, PROCEDURES, CONSTANT
+	}
+
+	/**
+	 * Type of the expression returned by the symbol.
+	 * Type of variables/constants and return vtype of functions
+	 */
+	public enum VarType {
+		VOID, INT, REAL, BOOL
 	}
 }

@@ -3,6 +3,8 @@ package cz.zcu.ast.nodes;
 import cz.zcu.codegen.instructions.*;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,14 +18,12 @@ import java.util.List;
  ********************************************/
 public class ForNode implements IAstNode {
 
-    /** global counter for labes created by fors **/
-    private static int labelCounter = 0;
-
+	private static final Logger logger = LogManager.getLogger();
     /** start value **/
-    public IAstNode initExpression;
+    public IAstNodeExpression initExpression;
 
     /** end value **/
-    public IAstNode toExpression;
+    public IAstNodeExpression toExpression;
 
     /** commands under the for **/
     public IAstNode body;
@@ -45,7 +45,7 @@ public class ForNode implements IAstNode {
      * @param body the commands to execute within the for loop
      * @param iteratorName the name of the variable that will track the current loop value
      **/
-    public ForNode(IAstNode initExpression, IAstNode toExpression, IAstNode body, String iteratorName) {
+    public ForNode(IAstNodeExpression initExpression, IAstNodeExpression toExpression, IAstNode body, String iteratorName) {
         this.initExpression = initExpression;
         this.toExpression = toExpression;
         this.body = body;
@@ -63,7 +63,10 @@ public class ForNode implements IAstNode {
 		myscope = SymbolTable.SYMBOL_TABLE.pushScope();
         initExpression.analyze(myscope);
         toExpression.analyze(myscope);
-        SymbolTable.SYMBOL_TABLE.putLocalVariable(myscope, iteratorName);
+		if (SymbolTable.SYMBOL_TABLE.getSymbol(myscope, iteratorName) != null) {
+			logger.warn("For loop iterator is shadowing an existing symbol '{}'", iteratorName);
+		}
+        SymbolTable.SYMBOL_TABLE.putLocalVariable(myscope, iteratorName, Symbol.VarType.INT);
 		this.toexpr = SymbolTable.SYMBOL_TABLE.putAnonymousVariable(myscope);
 		body.analyze(myscope);
 		SymbolTable.SYMBOL_TABLE.popScope();

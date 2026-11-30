@@ -3,7 +3,10 @@ package cz.zcu.ast.nodes;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.OperationInstruction;
 import cz.zcu.codegen.instructions.OperationPar;
+import cz.zcu.exceptions.InvalidNumberOfParameters;
 import cz.zcu.exceptions.NotImplemented;
+import cz.zcu.exceptions.TypeMismatch;
+import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
 import java.util.ArrayList;
@@ -16,13 +19,13 @@ import java.util.List;
  * @author Michael Hladky, Victor Verner
  * @version 1.0
  ********************************************/
-public class OperationNode implements IAstNode {
+public class OperationNode implements IAstNodeExpression {
 
     /** what operation is going to be done **/
     public String operator;
 
     /** list of parameters for the operations **/
-    public List<IAstNode> operands;
+    public List<IAstNodeExpression> operands;
 
     /**
      * Creates a new operation node with the given operator and list of operands.
@@ -30,7 +33,7 @@ public class OperationNode implements IAstNode {
      * @param operator the operator for this operation node
      * @param operands the list of operands for this operation node
      **/
-    public OperationNode(String operator, List<IAstNode> operands) {
+    public OperationNode(String operator, List<IAstNodeExpression> operands) {
         this.operator = operator;
         this.operands = operands;
     }
@@ -43,8 +46,17 @@ public class OperationNode implements IAstNode {
      **/
     @Override
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
+        // check for invalid number of parameters
+        if (operands.isEmpty() || ((operands.size() == 1) && (!operator.equals("-")))) {
+            throw new InvalidNumberOfParameters(String.format("Operator '%s'", this.operator));
+        }
         for (IAstNode operand : operands) {
             operand.analyze(tableOfCurrentScope);
+        }
+        // check that all operands have the same type
+        if (operands.stream().map(IAstNodeExpression::getExpressionResultType).distinct().count() > 1) {
+            // there must be at least two elements for this to happen so we can safely assume nonnulls
+            throw new TypeMismatch(operands.get(0).getExpressionResultType().name(), operands.get(1).getExpressionResultType().name());
         }
     }
 
@@ -66,5 +78,15 @@ public class OperationNode implements IAstNode {
         	instructions.add(new OperationInstruction(OperationPar.fromcharacter(operator)));
         }
         return instructions;
+    }
+
+    @Override
+    public Symbol.VarType getExpressionResultType() {
+        return switch (operator) {
+            // should already be analyzed and checked that all values are the same
+            case "+" , "-", "*", "/" -> operands.getFirst().getExpressionResultType(); // int or real
+            case "<", ">", "<=", ">=", "!=", "=" -> Symbol.VarType.BOOL;
+			default -> throw new RuntimeException("Unknown operator: " + operator);
+        };
     }
 }
