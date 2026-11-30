@@ -1,5 +1,11 @@
 package cz.zcu.codegen.instructions;
 
+/******************************************
+ * Class for representing CAL (allocation of calling a method) instruction
+ *
+ * @author Michael Hladky, Victor Verner
+ * @version 1.0
+ ******************************************/
 public final class CalInstruction extends Instruction {
 
     /**
