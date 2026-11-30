@@ -92,7 +92,7 @@ public class ProcDeclNode implements IAstNode {
      * start of procedure and RET instruction marks its end
      *
      * @param scope the current scope for code generation
-     * @return
+     * @return code of the procedure
      **/
     @Override
     public List<Instruction> generate(SymbolTable.Scope scope) {
@@ -100,7 +100,7 @@ public class ProcDeclNode implements IAstNode {
         instr.add(entryLabel);
         instr.add(new IntInstruction(3 + parameters.size())); // header + parameters
         instr.addAll(body.generate(procScope));
-        instr.add(new RetInstruction());                      // podle toho, jaký má konstruktor
+        instr.add(new RetInstruction());
         return instr;
     }
 }

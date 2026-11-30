@@ -13,6 +13,8 @@ import java.util.List;
  * @version 1.0
  ************************************************************/
 public class FuncDeclNode extends ProcDeclNode {
+
+    /** type that the function is returning **/
     public final String returnType;
 
     /**

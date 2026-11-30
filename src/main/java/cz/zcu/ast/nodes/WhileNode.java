@@ -53,7 +53,7 @@ public class WhileNode implements IAstNode {
      * Generates code for the while node by generating code for its condition and body.
      *
      * @param tableOfCurrentScope the current scope for code generation
-     * @return
+     * @return instructions of while cycle
      **/
     @Override
     public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {

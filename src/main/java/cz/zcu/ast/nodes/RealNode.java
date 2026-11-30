@@ -43,7 +43,7 @@ public class RealNode implements IAstNode {
 	 * Generates code for the real node. Scales
 	 *
 	 * @param tableOfCurrentScope the current scope for code generation
-	 * @return
+	 * @return instructions of the real number
 	 **/
     @Override
     public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {

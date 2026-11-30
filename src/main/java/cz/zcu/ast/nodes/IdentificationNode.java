@@ -48,7 +48,7 @@ public class IdentificationNode implements IAstNode {
 	 * generation requirements, this method is empty.
 	 *
 	 * @param tableOfCurrentScope the current scope for code generation
-	 * @return
+	 * @return list of instructions that of idetification
 	 **/
     @Override
     public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {

@@ -271,5 +271,4 @@ public class SymbolTable {
 			return count;
 		}
 	}
-
 }
