@@ -2,7 +2,6 @@ package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.LodInstruction;
-import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.exceptions.UnknownSymbol;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
@@ -54,11 +53,18 @@ public class IdentificationNode implements IAstNodeExpression {
 	 * generation requirements, this method is empty.
 	 *
 	 * @param tableOfCurrentScope the current scope for code generation
-	 * @return
+	 * @return list of instructions that of idetification
 	 **/
     @Override
     public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
-		return List.of(new LodInstruction(SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name)));
+        Symbol s = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name);
+
+        // in case of constant give the value
+        if (s.type() == Symbol.SymbolType.CONSTANT) {
+            return s.value().generate(SymbolTable.GLOBAL_SCOPE);
+        }
+
+		return List.of(new LodInstruction(s));
     }
 
 	@Override

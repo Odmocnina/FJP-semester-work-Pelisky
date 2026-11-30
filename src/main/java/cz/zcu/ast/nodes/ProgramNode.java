@@ -1,9 +1,11 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
-import cz.zcu.exceptions.NotImplemented;
+import cz.zcu.codegen.instructions.JumpInstruction;
+import cz.zcu.codegen.instructions.LabelInstruction;
 import cz.zcu.symboltable.SymbolTable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /********************************************
@@ -19,6 +21,15 @@ public class ProgramNode implements IAstNode {
     /** name of the program (string after program key word) **/
     public String programName;
 
+    /** block with constants definition **/
+    public List<ConstDeclNode> constants;
+
+    /** block with definition of procedures **/
+    public List<ProcDeclNode> procedures;
+
+    /** block with definition of fuctions **/
+    public List<FuncDeclNode> functions;
+
     /** code block of the program **/
     public IAstNode codeBlock;
 
@@ -28,8 +39,15 @@ public class ProgramNode implements IAstNode {
      * @param programName the name of the program
      * @param codeBlock the code block of the program
      **/
-    public ProgramNode(String programName, IAstNode codeBlock) {
+    public ProgramNode(String programName,
+                       List<ConstDeclNode> constants,
+                       List<ProcDeclNode> procedures,
+                       List<FuncDeclNode> functions,
+                       IAstNode codeBlock) {
         this.programName = programName;
+        this.constants = constants;
+        this.procedures = procedures;
+        this.functions = functions;
         this.codeBlock = codeBlock;
     }
 
@@ -41,6 +59,15 @@ public class ProgramNode implements IAstNode {
      **/
     @Override
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
+        for (ConstDeclNode c : constants) {
+            c.analyze(SymbolTable.GLOBAL_SCOPE);
+        }
+        for (ProcDeclNode p : procedures) {
+            p.declare();
+        }
+        for (ProcDeclNode p : procedures) {
+            p.analyze(SymbolTable.GLOBAL_SCOPE);
+        }
         if (codeBlock != null) {
             codeBlock.analyze(tableOfCurrentScope);
         }
@@ -50,13 +77,24 @@ public class ProgramNode implements IAstNode {
      * Generates code for the program node by generating code for its code block.
      *
      * @param tableOfCurrentScope the current scope for code generation
-     * @return
+     * @return instructions of the program
      **/
     @Override
     public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
-        if (codeBlock != null) {
-            codeBlock.generate(tableOfCurrentScope);
+        ArrayList<Instruction> instr = new ArrayList<Instruction>();
+        LabelInstruction mainLabel = new LabelInstruction("main");
+
+        // add main label for the start of the program
+        instr.add(new JumpInstruction(mainLabel.getPar()));   // přeskočit kód procedur
+        for (ProcDeclNode p : procedures) {
+            instr.addAll(p.generate(SymbolTable.GLOBAL_SCOPE));
         }
-        return List.of();
+        instr.add(mainLabel);
+
+        if (codeBlock != null) {
+            instr.addAll(codeBlock.generate(tableOfCurrentScope));
+        }
+
+        return instr;
     }
 }

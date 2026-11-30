@@ -3,6 +3,7 @@ package cz.zcu.ast.nodes;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.StoreInstruction;
 import cz.zcu.exceptions.UnknownType;
+import cz.zcu.exceptions.TakenIdentifier;
 import cz.zcu.exceptions.VariableRedeclaration;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
@@ -55,6 +56,15 @@ public class VarDeclNode implements IAstNode {
         if (this.name == null) {
             throw new Exception("Variable name is null");
         }
+
+        // try to find the symbol to which we want to assign
+        Symbol s = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name);
+
+        // if the var we want to declare exists throw exception
+        if (s != null) {
+            throw new TakenIdentifier("Already taken identifier '" + this.name + "'");
+        }
+
         // check if the expression is correct
         if (this.expression != null) {
             this.expression.analyze(tableOfCurrentScope);
@@ -75,8 +85,7 @@ public class VarDeclNode implements IAstNode {
      * Function for generation of the PL/0 assembler instructions
      *
      * @param tableOfCurrentScope the current scope for code generation
-     * @return
-     * @throws Exception if an error occurs during code generation
+     * @return list of instructions of the variable declaration
      **/
     @Override
     public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {

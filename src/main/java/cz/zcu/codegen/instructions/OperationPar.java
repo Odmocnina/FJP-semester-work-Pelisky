@@ -1,18 +1,28 @@
 package cz.zcu.codegen.instructions;
 
-import java.util.HashMap;
 import java.util.Map;
 
-/**
- * It is recommended to use the {@link fromcharacter} method instead of constructing unnecessary objects
- * @param op
- */
+/******************************************
+ * Class with enum and method for definition of operations
+ *
+ * @author Michael Hladky, Victor Verner
+ * @version 1.0
+ ******************************************/
 public record OperationPar(OPS op) implements Instruction.Par {
+
+	/**
+	 * Returns string representation of the operation
+	 *
+	 * @return string representation of the operation
+	 **/
 	@Override
 	public String getString() {
 		return String.format("%d", op.ordinal() + 1);
 	}
 
+	/*********************************************************
+	 * Enum with definitions of operations that are possible in Pelisky
+	 *********************************************************/
 	public enum OPS {
 		UMIN, ADD, SUB, MUL, DIV, MOD, ODD, EQU, NEQ, LES, MEQ, MOR, LEQ
 	}

@@ -14,12 +14,27 @@ import javax.swing.*;
 import java.util.Arrays;
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+
+/********************************************
+ * Main class of the program, includes main function that starts the compilation of Pelisky code
+ *
+ * @author Michael Hladky, Victor Verner
+ * @version 1.0
+ ********************************************/
 public class Main {
 
     /** logger used for logging **/
     private static final Logger logger = LogManager.getLogger();
 
+    /********************************************************
+     * Class with helper method responsible for giving location of the error
+     *
+     * @author Michael Hladky, Victor Verner
+     * @version 1.0
+     ********************************************************/
     public static class ThrowingErrorListener extends BaseErrorListener {
+
+        /** listener of the errors **/
         public static final ThrowingErrorListener INSTANCE = new ThrowingErrorListener();
 
         @Override
@@ -31,10 +46,30 @@ public class Main {
         }
     }
 
+    /**
+     * Main method of the program, starts the compilation
+     *
+     * @param args parameters from the command line
+     * @throws Exception can throw exception if the compilation failed
+     **/
     public static void main(String[] args) throws Exception {
         // create a stream of the code from our code file
         CharStream input = CharStreams.fromString("""
 				Program HelloWorld;
+				
+				Const {
+                    int c := 1;
+                }
+				Procedures {
+				    
+				    procedure1() {
+                        WriteLn(67);
+                    }
+				
+				    procedure2(par1: int, par2: int) {
+                        var int t := +(par1, par2);
+                    }
+				}
 				
 				Code {
 					var int a := 1;

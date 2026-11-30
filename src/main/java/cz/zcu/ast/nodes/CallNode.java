@@ -1,9 +1,15 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.codegen.instructions.CalInstruction;
 import cz.zcu.codegen.instructions.Instruction;
+import cz.zcu.codegen.instructions.IntInstruction;
 import cz.zcu.codegen.instructions.WriteInstruction;
+import cz.zcu.exceptions.IncorrectNumberOfAruguments;
 import cz.zcu.exceptions.NotImplemented;
+import cz.zcu.exceptions.UnknownSymbol;
+import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
+import cz.zcu.utils.SemanticHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,35 +43,76 @@ public class CallNode implements IAstNode {
     /**
      * Analyzes the call node by analyzing its arguments.
      *
-     * @param tableOfCurrentScope the current scope for analysis
+     * @param scope the current scope for analysis
      * @throws Exception if an error occurs during analysis
      **/
     @Override
-    public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
+    public void analyze(SymbolTable.Scope scope) throws Exception {
+        // in case of build in functions - WriteLn, ReadLn
+        if (SemanticHelper.isBuiltIn(this.identifierName)) {
+            if (arguments.size() != 1) {
+                throw new IncorrectNumberOfAruguments("'" + identifierName + "' expects 1 argument, got " + arguments.size());
+            }
+            arguments.get(0).analyze(scope);
+            return;
+        }
+
+        Symbol symbol = SymbolTable.SYMBOL_TABLE.getSymbol(scope, this.identifierName);
+
+        // if name of procedure/fuction was not found throw exception
+        if (symbol == null) {
+            throw new UnknownSymbol(this.identifierName);
+        }
+
+        // if the call isn't to function or procedure throw exception
+        if (symbol.type() != Symbol.SymbolType.PROCEDURES && symbol.type() != Symbol.SymbolType.FUNCTION) {
+            throw new Exception("'" + this.identifierName + "' is not a procedure or function");
+        }
+
+        // check for correct number of parameters for the function
+        ProcDeclNode proc = (ProcDeclNode) symbol.value();
+        if (arguments.size() != proc.parameters.size()) {
+            throw new IncorrectNumberOfAruguments("'" + this.identifierName + "' expects " + proc.parameters.size()
+                    + " arguments, got " + arguments.size());
+        }
+
         // check arguments from left to right
         for (IAstNode arg : arguments) {
-            arg.analyze(tableOfCurrentScope);
+            arg.analyze(scope);
         }
     }
 
     /**
      * Generates code for the call node by generating code for its arguments.
      *
-     * @param tableOfCurrentScope the current scope for code generation
-     * @return
-     */
+     * @param scope the current scope for code generation
+     * @return list of PL/0 instructions for the call
+     **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
-        var instr = new ArrayList<Instruction>();
-        for (IAstNode arg : arguments) {
-            instr.addAll(arg.generate(tableOfCurrentScope));
-        }
-        if (identifierName.equals("WriteLn")) {
-            // TODO: better handling
+    public List<Instruction> generate(SymbolTable.Scope scope) {
+        ArrayList<Instruction> instr = new ArrayList<Instruction>();
+        // in case of build in functions - WriteLn, ReadLn
+        if (SemanticHelper.isBuiltIn(this.identifierName)) {
+            instr.addAll(arguments.get(0).generate(scope));
+            // TO-DO here give branch for read
             instr.add(new WriteInstruction());
             return instr;
-        } else {
-            throw new NotImplemented(this.getClass().getCanonicalName());
         }
+
+        Symbol symbol = SymbolTable.SYMBOL_TABLE.getSymbol(scope, this.identifierName);
+        ProcDeclNode proc = (ProcDeclNode) symbol.value();
+        int n = arguments.size();
+
+        // skip the space for the header (SB, DB, return address) of the new frame
+        instr.add(new IntInstruction(3));
+        // process parameters
+        for (IAstNode arg : arguments) {
+            instr.addAll(arg.generate(scope));
+        }
+        // move the top of the stack back, the values stay there, CAL writes the header below them
+        instr.add(new IntInstruction(-(3 + n)));
+        instr.add(new CalInstruction(proc.entryLabel.getPar()));
+
+        return instr;
     }
 }

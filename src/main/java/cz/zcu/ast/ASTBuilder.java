@@ -75,10 +75,34 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
         // gets the name of the program
         String programName = ctx.ID().getText();
 
+        // check if there are any constants declaration and add them to the AST
+        List<ConstDeclNode> constants = new ArrayList<>();
+        if (ctx.constBlock() != null) {
+            for (CustomLangParser.ConstDeclContext c : ctx.constBlock().constDecl()) {
+                constants.add(visitConstDecl(c));
+            }
+        }
+
+        // check if there are any procedures declarations and add them to the AST
+        List<ProcDeclNode> procedures = new ArrayList<>();
+        if (ctx.procBlock() != null) {
+            for (CustomLangParser.ProcDeclContext p : ctx.procBlock().procDecl()) {
+                procedures.add(visitProcDecl(p));
+            }
+        }
+
+        // check if there are any functions declarations and add them to the AST
+        List<FuncDeclNode> functions = new ArrayList<>();
+        if (ctx.funcBlock() != null) {
+            for (CustomLangParser.FuncDeclContext f : ctx.funcBlock().funcDecl()) {
+                functions.add(visitFuncDecl(f));
+            }
+        }
+
         // processes the code block
         IAstNode codeBlock = visit(ctx.codeBlock());
 
-        return new ProgramNode(programName, codeBlock);
+        return new ProgramNode(programName, constants, procedures, functions, codeBlock);
     }
 
     /**
@@ -322,6 +346,43 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
     public IAstNode visitUnaryMinusExpr(CustomLangParser.UnaryMinusExprContext ctx) {
         IAstNode innerExpression = visit(ctx.expr());
         return new UnaryMinusNode(innerExpression);
+    }
+
+    @Override
+    public ConstDeclNode visitConstDecl(CustomLangParser.ConstDeclContext ctx) {
+        return new ConstDeclNode(ctx.type().getText(), ctx.ID().getText(), visit(ctx.expr()));
+    }
+
+    @Override
+    public ProcDeclNode visitProcDecl(CustomLangParser.ProcDeclContext ctx) {
+        return new ProcDeclNode(
+                ctx.ID().getText(),
+                buildParams(ctx.paramList()),
+                (BlockNode) visit(ctx.block()));
+    }
+
+    @Override
+    public FuncDeclNode visitFuncDecl(CustomLangParser.FuncDeclContext ctx) {
+        return new FuncDeclNode(
+                ctx.ID().getText(),
+                buildParams(ctx.paramList()),
+                ctx.type().getText(),
+                (BlockNode) visit(ctx.block()));
+    }
+
+    @Override
+    public IAstNode visitReturnStat(CustomLangParser.ReturnStatContext ctx) {
+        return new ReturnNode(visit(ctx.expr()));
+    }
+
+    private List<Parameter> buildParams(CustomLangParser.ParamListContext ctx) {
+        List<Parameter> params = new ArrayList<>();
+        if (ctx != null) {
+            for (CustomLangParser.ParamContext p : ctx.param()) {
+                params.add(new Parameter(p.ID().getText(), p.type().getText()));
+            }
+        }
+        return params;
     }
 
 }

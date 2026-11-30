@@ -52,28 +52,17 @@ public class CodeGenerator {
 
         logger.info("The symbol table looks like this: {}", SymbolTable.SYMBOL_TABLE);
 
-		BlockNode mainCode = (BlockNode) ((ProgramNode) root).codeBlock;
-		if (mainCode.statements.isEmpty()) {
-			logger.warn("Main block is empty");
-			return "";
-		} else {
-			for (var statement : mainCode.statements) {
-                logger.debug("Statement: {}", statement.getClass().getCanonicalName());
-			}
+		var allInst = new ArrayList<Instruction>();
+		allInst.add(new IntInstruction(3));
+		allInst.addAll(root.generate(SymbolTable.GLOBAL_SCOPE));   // process all code not just the code block
+		// main return
+		allInst.add(new RetInstruction());
 
-			var allinst = new ArrayList<Instruction>();
-			// preamble, TODO: can be merged with existing
-			allinst.add(new IntInstruction(3));
-			allinst.addAll(mainCode.generate(SymbolTable.GLOBAL_SCOPE));
-			// main return
-			allinst.add(new RetInstruction());
-
-			var result = new StringBuilder();
-			for (var instr: allinst) {
-				result.append(emitInstruction(instr));
-			}
-			return result.toString();
+		var result = new StringBuilder();
+		for (var instr : allInst) {
+			result.append(emitInstruction(instr));
 		}
+		return result.toString();
 	}
 
 	/**
