@@ -60,7 +60,7 @@ public class IdentificationNode implements IAstNodeExpression {
         Symbol s = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name);
 
         // in case of constant give the value
-        if (s.type() == Symbol.SymbolType.CONSTANT) {
+        if (s.stype() == Symbol.SymbolType.CONSTANT) {
             return s.value().generate(SymbolTable.GLOBAL_SCOPE);
         }
 

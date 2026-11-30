@@ -74,7 +74,7 @@ public class ConstDeclNode implements IAstNode {
         // store the value in the table of symbols, the negative address is so that it's not saved in stack and it's not
         // necessary to check if something isn't changing it
         SymbolTable.SYMBOL_TABLE.putSymbol(globalScope,
-                new Symbol(0, this.name, Symbol.SymbolType.CONSTANT, -1, this.expression));
+                new Symbol(this.name, Symbol.SymbolType.CONSTANT, Symbol.VarType.valueOf(this.type.toUpperCase()), -1, this.expression));
     }
 
     /**

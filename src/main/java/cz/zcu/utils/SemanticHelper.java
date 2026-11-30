@@ -41,7 +41,7 @@ public class SemanticHelper {
         }
         if (node instanceof IdentificationNode id) {
             Symbol s = SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(SymbolTable.GLOBAL_SCOPE, id.name);
-            return s != null && s.type() == Symbol.SymbolType.CONSTANT;
+            return s != null && s.stype() == Symbol.SymbolType.CONSTANT;
         }
         return false;
     }

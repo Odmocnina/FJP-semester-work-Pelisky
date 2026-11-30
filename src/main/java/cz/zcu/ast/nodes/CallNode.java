@@ -65,7 +65,7 @@ public class CallNode implements IAstNode {
         }
 
         // if the call isn't to function or procedure throw exception
-        if (symbol.type() != Symbol.SymbolType.PROCEDURES && symbol.type() != Symbol.SymbolType.FUNCTION) {
+        if (symbol.stype() != Symbol.SymbolType.PROCEDURES && symbol.stype() != Symbol.SymbolType.FUNCTION) {
             throw new Exception("'" + this.identifierName + "' is not a procedure or function");
         }
 
