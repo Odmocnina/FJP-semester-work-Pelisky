@@ -1,0 +1,11 @@
+Program Zw ;
+
+Functions {
+	X(a: int): int {
+		return a;
+	}
+}
+
+Code {
+ 	for (d : X( 62 ) -> -(421.76611)) do { }
+}
