@@ -47,8 +47,8 @@ public class OperationNode implements IAstNodeExpression {
     @Override
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
         // check for invalid number of parameters
-        if (operands.isEmpty() || ((operands.size() == 1) && (!operator.equals("-")))) {
-            throw new InvalidNumberOfParameters(String.format("Operator '%s'", this.operator));
+        if (operands.isEmpty() || ((operands.size() == 1) && (!operator.equals("-"))) || (this.isLogical() && operands.size() != 2)) {
+            throw new InvalidNumberOfParameters(String.format("Operator '%s'", this.operator), this.isLogical() ? "2" : "nonzero", operands.size());
         }
         for (IAstNode operand : operands) {
             operand.analyze(tableOfCurrentScope);
@@ -60,6 +60,10 @@ public class OperationNode implements IAstNodeExpression {
         }
     }
 
+    private boolean isLogical() {
+        return !(operator.equals("+") || operator.equals("-") || operator.equals("*") || operator.equals("/") || operator.equals("%"));
+    }
+
     /**
      * Generates code for the operation node by generating code for its operands.
      *
@@ -69,17 +73,25 @@ public class OperationNode implements IAstNodeExpression {
     @Override
     public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
         var instructions = new ArrayList<Instruction>();
-        for (IAstNode operand : operands) {
-            instructions.addAll(operand.generate(tableOfCurrentScope));
-        }
         if (operands.size() == 1 && operator.equals("-")) {
+            for (IAstNode operand : operands) {
+                instructions.addAll(operand.generate(tableOfCurrentScope));
+            }
             instructions.add(new OperationInstruction(OperationPar.OPS.UMIN));
         } else {
-        	instructions.add(new OperationInstruction(OperationPar.fromcharacter(operator)));
+            var opin = new OperationInstruction(OperationPar.fromcharacter(operator));
+            // For X operands, we need X-1 binary operations
+            // interleave so intuitive ordering of operations is preserved
+            instructions.addAll(operands.getFirst().generate(tableOfCurrentScope));
+            for (int i = 1; i < operands.size(); i++) {
+                instructions.addAll(operands.get(i).generate(tableOfCurrentScope));
+        		instructions.add(opin);
+            }
         }
         return instructions;
     }
 
+    // TODO: use the VarType.isLogical function
     @Override
     public Symbol.VarType getExpressionResultType() {
         return switch (operator) {
