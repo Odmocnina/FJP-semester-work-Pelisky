@@ -5,6 +5,8 @@ import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.JumpInstruction;
 import cz.zcu.codegen.instructions.LabelInstruction;
 import cz.zcu.exceptions.NotImplemented;
+import cz.zcu.exceptions.TypeMismatch;
+import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
 import java.awt.*;
@@ -22,7 +24,7 @@ import java.util.List;
 public class IfElseNode implements IAstNode {
 
     /** condition for if **/
-    public IAstNode condition;
+    public IAstNodeExpression condition;
 
     /** commands in if **/
     public IAstNode thenBlock;
@@ -37,7 +39,7 @@ public class IfElseNode implements IAstNode {
      * @param thenBlock the commands to execute if the condition is true
      * @param elseBlock the commands to execute if the condition is false (can be null)
      **/
-    public IfElseNode(IAstNode condition, IAstNode thenBlock, IAstNode elseBlock) {
+    public IfElseNode(IAstNodeExpression condition, IAstNode thenBlock, IAstNode elseBlock) {
         this.condition = condition;
         this.thenBlock = thenBlock;
         this.elseBlock = elseBlock;
@@ -52,6 +54,9 @@ public class IfElseNode implements IAstNode {
     @Override
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
         condition.analyze(tableOfCurrentScope);
+        if (condition.getExpressionResultType() != Symbol.VarType.BOOL) {
+            throw new TypeMismatch(Symbol.VarType.BOOL.name().toLowerCase(), condition.getExpressionResultType().name().toLowerCase());
+        }
         thenBlock.analyze(tableOfCurrentScope);
         if (elseBlock != null) {
             elseBlock.analyze(tableOfCurrentScope);

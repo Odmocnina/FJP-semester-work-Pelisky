@@ -72,19 +72,8 @@ public class Main {
 				}
 				
 				Code {
-					var int a := 1;
-					a := 2;
-					// A -> Z+1
-					// fails on typemismatch exception due to typecheck
-					
-					procedure2(1, 5);
-					procedure2(a, a);
-					
-					
-				    while (=(a, 10)) do {
-				    	a := +(a,1);
-				    	WriteLn(+(a, 65));
-				    }
+					if (=(2, 3)) then {
+					}
 				}""");
 
         // make a tokes from our input code

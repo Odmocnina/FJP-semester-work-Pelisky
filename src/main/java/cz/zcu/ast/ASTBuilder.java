@@ -200,7 +200,11 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
             elseBlock = visit(ctx.block(1)); // else block
         }
 
-        return new IfElseNode(condition, thenBlock, elseBlock);
+        if (condition instanceof   IAstNodeExpression c) {
+            return new IfElseNode(c, thenBlock, elseBlock);
+        } else {
+            throw  new RuntimeException("Condition of if statement was not an expression");
+        }
     }
 
     /**

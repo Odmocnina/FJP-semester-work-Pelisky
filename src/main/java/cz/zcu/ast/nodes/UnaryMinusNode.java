@@ -3,6 +3,7 @@ package cz.zcu.ast.nodes;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.OperationInstruction;
 import cz.zcu.codegen.instructions.OperationPar;
+import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
@@ -38,6 +39,9 @@ public class UnaryMinusNode implements IAstNodeExpression {
     @Override
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
         expression.analyze(tableOfCurrentScope);
+        if (expression.getExpressionResultType() != Symbol.VarType.INT || expression.getExpressionResultType() != Symbol.VarType.REAL) {
+            throw new TypeMismatch(Symbol.VarType.INT.name(), expression.getExpressionResultType().name());
+        }
     }
 
     /**

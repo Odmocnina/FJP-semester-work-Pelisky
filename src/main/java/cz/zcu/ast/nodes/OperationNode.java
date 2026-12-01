@@ -10,6 +10,7 @@ import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -49,15 +50,30 @@ public class OperationNode implements IAstNodeExpression {
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
         // TODO: check for correct expression value types
         // check for invalid number of parameters
+        for (IAstNode operand : operands) {
+            operand.analyze(tableOfCurrentScope);
+        }
+        if (operands.isEmpty()) {
+            throw new InvalidNumberOfParameters(String.format("Operator '%s'", this.operator), "nonzero", 0);
+        }
+
+        var firstExprResult = operands.getFirst().getExpressionResultType();
         if (operator.equals("!")) {
             if (operands.size() != 1) {
                 throw new InvalidNumberOfParameters("Operator '!'", "one", operands.size());
             }
-        } else if (operands.isEmpty() || ((operands.size() == 1) && (!operator.equals("-"))) || (this.isLogical() && operands.size() != 2)) {
-            throw new InvalidNumberOfParameters(String.format("Operator '%s'", this.operator), this.isLogical() ? "2" : "nonzero", operands.size());
-        }
-        for (IAstNode operand : operands) {
-            operand.analyze(tableOfCurrentScope);
+            if (operands.getFirst().getExpressionResultType() != Symbol.VarType.BOOL) {
+                throw new TypeMismatch(Symbol.VarType.BOOL.name(), operands.getFirst().getExpressionResultType().name());
+            }
+        } else if ((operands.size() == 1) && (!operator.equals("-")) || (isBinary() && operands.size() != 2)) {
+            throw new InvalidNumberOfParameters(String.format("Operator '%s'", this.operator), this.isBinary() ? "2" : "nonzero", operands.size());
+        } else {
+            // now, we have the correct number of parameters and we aren't checking the "!" operator
+            if ((isComparator() || isNumeric()) && ((firstExprResult == Symbol.VarType.VOID) || (firstExprResult == Symbol.VarType.BOOL))) {
+                throw new TypeMismatch(Symbol.VarType.INT.name(), firstExprResult.name());
+            } else if (isLogical() && firstExprResult != Symbol.VarType.BOOL) {
+                throw new TypeMismatch(Symbol.VarType.BOOL.name(), firstExprResult.name());
+            }
         }
         // check that all operands have the same type
         if (operands.stream().map(IAstNodeExpression::getExpressionResultType).distinct().count() > 1) {
@@ -66,8 +82,23 @@ public class OperationNode implements IAstNodeExpression {
         }
     }
 
+    // only ever takes two args, except for the '!'
+    private boolean isBinary() {
+        return isComparator() || isLogical();
+    }
+    // take numerics only
+    private boolean isComparator() {
+        return operator.equals("=") || operator.equals("!=") || operator.equals("<") || operator.equals("<=") || operator.equals(">=") || operator.equals(">");
+    }
+
+    // also take numerics only
+    private boolean isNumeric() {
+        return operator.equals("+") || operator.equals("-") || operator.equals("*") || operator.equals("/") || operator.equals("%");
+    }
+
+    // take booleans only
     private boolean isLogical() {
-        return !(operator.equals("+") || operator.equals("-") || operator.equals("*") || operator.equals("/") || operator.equals("%"));
+        return operator.equals("&") || operator.equals("|") || operator.equals("!");
     }
 
     /**

@@ -1,6 +1,7 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.*;
+import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 import org.apache.logging.log4j.LogManager;
@@ -63,6 +64,12 @@ public class ForNode implements IAstNode {
 		myscope = SymbolTable.SYMBOL_TABLE.pushScope();
         initExpression.analyze(myscope);
         toExpression.analyze(myscope);
+		if (initExpression.getExpressionResultType() != Symbol.VarType.INT) {
+			throw new TypeMismatch(Symbol.VarType.INT.name().toLowerCase(), initExpression.getExpressionResultType().name().toLowerCase());
+		}
+		if (toExpression.getExpressionResultType() != Symbol.VarType.INT) {
+			throw new TypeMismatch(Symbol.VarType.INT.name().toLowerCase(), toExpression.getExpressionResultType().name().toLowerCase());
+		}
 		if (SymbolTable.SYMBOL_TABLE.getSymbol(myscope, iteratorName) != null) {
 			logger.warn("For loop iterator is shadowing an existing symbol '{}'", iteratorName);
 		}
