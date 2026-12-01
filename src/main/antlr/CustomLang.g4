@@ -96,10 +96,6 @@ callTail
 
 // ==============================================================================
 
-assignStat
-    : ID (ASSIGN | EQUAL) expr SEMI
-    ;
-
 // cycles
 
 forStat
