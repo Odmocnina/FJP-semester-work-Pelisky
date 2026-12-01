@@ -3,6 +3,7 @@ package cz.zcu.ast.nodes;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.OperationInstruction;
 import cz.zcu.codegen.instructions.OperationPar;
+import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
 import java.util.ArrayList;
@@ -14,17 +15,17 @@ import java.util.List;
  * @author Michael Hladky, Victor Verner
  * @version 1.0
  ********************************************/
-public class UnaryMinusNode implements IAstNode {
+public class UnaryMinusNode implements IAstNodeExpression {
 
     /** The expression to be negated **/
-    public IAstNode expression;
+    public IAstNodeExpression expression;
 
     /**
      * Creates a new UnaryMinusNode with the given expression.
      *
      * @param expression the inner expression node
      **/
-    public UnaryMinusNode(IAstNode expression) {
+    public UnaryMinusNode(IAstNodeExpression expression) {
         this.expression = expression;
     }
 
@@ -52,4 +53,8 @@ public class UnaryMinusNode implements IAstNode {
         return instr;
     }
 
+    @Override
+    public Symbol.VarType getExpressionResultType() {
+        return this.expression.getExpressionResultType();
+    }
 }

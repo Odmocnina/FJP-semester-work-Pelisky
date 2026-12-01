@@ -355,7 +355,11 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
     @Override
     public IAstNode visitUnaryMinusExpr(CustomLangParser.UnaryMinusExprContext ctx) {
         IAstNode innerExpression = visit(ctx.expr());
-        return new UnaryMinusNode(innerExpression);
+        if (innerExpression instanceof  IAstNodeExpression exp) {
+            return new UnaryMinusNode(exp);
+        } else {
+            throw new RuntimeException("Contents of the unary minus weren't an expression. " + innerExpression);
+        }
     }
 
     @Override

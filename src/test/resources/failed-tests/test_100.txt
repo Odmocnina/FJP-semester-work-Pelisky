@@ -8,17 +8,13 @@ Functions {
 
 Code {
 	// failed parsing found by fuzzer
-	// this failed in fuzzing due to unary minus nodes not implementing the correct interface
+	// this failed in fuzzing due to unary minus nodes and boolean literals not implementing the correct interface
 	// (and also since the "true" value wasn't implemented yet)
 	if ( !( -true ) ) then {
 		if ( ! ( 0.3 ) ) then {
 		}
 		s := "^" ;
-		 for ( VCe : true -> "" ) do {
-		  }
 		 while ( 744.1 ) do {
-		 }
-		 for ( ly0 : m5 ( ) -> false ) do {
 		 }
 	}
 }

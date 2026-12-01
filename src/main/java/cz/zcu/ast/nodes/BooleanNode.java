@@ -3,6 +3,7 @@ package cz.zcu.ast.nodes;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.LitInstruction;
 import cz.zcu.exceptions.NotImplemented;
+import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
 import java.util.List;
@@ -14,7 +15,7 @@ import java.util.List;
  * @author Michael Hladky, Victor Verner
  * @version 1.0
  ********************************************/
-public class BooleanNode implements IAstNode {
+public class BooleanNode implements IAstNodeExpression {
 
     /** the boolean value of the BooleanNode **/
     public boolean value;
@@ -48,4 +49,9 @@ public class BooleanNode implements IAstNode {
         // insert to the stack depending on if the boolean value is 0 or 1
         return List.of(new LitInstruction(this.value ? 1 : 0));
     }
+
+	@Override
+	public Symbol.VarType getExpressionResultType() {
+		return Symbol.VarType.BOOL;
+	}
 }
