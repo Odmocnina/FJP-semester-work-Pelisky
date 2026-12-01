@@ -42,7 +42,7 @@ public class Main {
                                 int line, int charPositionInLine,
                                 String msg, RecognitionException e) {
             // Vyhození výjimky s přesným řádkem, pozicí a popisem chyby
-            throw new ParseCancellationException("Error on line: " + line + " (character " + charPositionInLine + "): " + msg);
+            throw new ParseCancellationException("Error on line: " + line + " (character " + charPositionInLine + "): " + msg, e);
         }
     }
 

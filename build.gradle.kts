@@ -43,8 +43,6 @@ var fuzzDir = layout.buildDirectory.dir("fuzz-inputs")
 
 var fuzzCount = providers.gradleProperty("fuzzCount").orElse("1000")
 
-var fuzzSeed = providers.gradleProperty("fuzzSeed").orElse("42")
-
 var cleanfuzztask = tasks.register<Delete>("cleanFuzzInputs") {
 	description = "Remove fuzzer-generated test inputs"
 	delete(fuzzDir)
@@ -94,10 +92,6 @@ tasks.register<Exec>("generateFuzzInputs") {
 		"15",
 		"-n",
 		fuzzCount.get(),
-		"--random-seed",
-		fuzzSeed.get(),
-		"-j",
-		"1",
 		"-s",
 		"grammarinator.runtime.simple_space_serializer",
 		"-o",

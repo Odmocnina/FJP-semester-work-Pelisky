@@ -341,7 +341,7 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
             if (tmp instanceof IAstNodeExpression tmp2)
                 operands.add(tmp2);
             else
-                throw new RuntimeException("One of the operands in a prefix operator wasn't an expression (this shouldn't happen)");
+                throw new RuntimeException(String.format("One of the operands in a prefix operator wasn't an expression (this shouldn't happen), %s (%s) {%s}", operator, argsList, tmp));
         }
 
         return new OperationNode(operator, operands);
