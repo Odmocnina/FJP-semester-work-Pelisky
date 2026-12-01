@@ -1,6 +1,7 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
+import cz.zcu.codegen.instructions.LitInstruction;
 import cz.zcu.codegen.instructions.OperationInstruction;
 import cz.zcu.codegen.instructions.OperationPar;
 import cz.zcu.exceptions.InvalidNumberOfParameters;
@@ -46,8 +47,13 @@ public class OperationNode implements IAstNodeExpression {
      **/
     @Override
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
+        // TODO: check for correct expression value types
         // check for invalid number of parameters
-        if (operands.isEmpty() || ((operands.size() == 1) && (!operator.equals("-"))) || (this.isLogical() && operands.size() != 2)) {
+        if (operator.equals("!")) {
+            if (operands.size() != 1) {
+                throw new InvalidNumberOfParameters("Operator '!'", "one", operands.size());
+            }
+        } else if (operands.isEmpty() || ((operands.size() == 1) && (!operator.equals("-"))) || (this.isLogical() && operands.size() != 2)) {
             throw new InvalidNumberOfParameters(String.format("Operator '%s'", this.operator), this.isLogical() ? "2" : "nonzero", operands.size());
         }
         for (IAstNode operand : operands) {
@@ -78,6 +84,28 @@ public class OperationNode implements IAstNodeExpression {
                 instructions.addAll(operand.generate(tableOfCurrentScope));
             }
             instructions.add(new OperationInstruction(OperationPar.OPS.UMIN));
+        } else if (operator.equals("!") || operator.equals("&") || operator.equals("|")) {
+            for (IAstNode operand : operands) {
+                instructions.addAll(operand.generate(tableOfCurrentScope));
+            }
+            // TODO: allow numbers for these operators?
+            switch (operator) {
+                case "&" -> {
+                    instructions.add(new OperationInstruction(OperationPar.OPS.MUL));
+                    instructions.add(new LitInstruction(0));
+                    instructions.add(new OperationInstruction(OperationPar.OPS.MOR));
+                }
+                case "|" -> {
+                    instructions.add(new OperationInstruction(OperationPar.OPS.ADD));
+                    instructions.add(new LitInstruction(0));
+                    instructions.add(new OperationInstruction(OperationPar.OPS.MOR));
+                }
+                case "!" -> {
+                    instructions.add(new LitInstruction(0));
+                    instructions.add(new OperationInstruction(OperationPar.OPS.EQU));
+                }
+            }
+
         } else {
             var opin = new OperationInstruction(OperationPar.fromcharacter(operator));
             // For X operands, we need X-1 binary operations
@@ -91,13 +119,12 @@ public class OperationNode implements IAstNodeExpression {
         return instructions;
     }
 
-    // TODO: use the VarType.isLogical function
     @Override
     public Symbol.VarType getExpressionResultType() {
         return switch (operator) {
             // should already be analyzed and checked that all values are the same
             case "+" , "-", "*", "/" -> operands.getFirst().getExpressionResultType(); // int or real
-            case "<", ">", "<=", ">=", "!=", "=" -> Symbol.VarType.BOOL;
+            case "<", ">", "<=", ">=", "!=", "=", "&", "|", "!" -> Symbol.VarType.BOOL;
 			default -> throw new RuntimeException("Unknown operator: " + operator);
         };
     }

@@ -154,7 +154,7 @@ prefixOp
     ;
 
 compareOp
-    : LESS | GREATER | LESS_EQ | GREATER_EQ | NEQ_OP | EQUAL
+    : LESS | GREATER | LESS_EQ | GREATER_EQ | NEQ_OP | EQUAL | AND | OR | NEGATION
     ;
 
 // ==========================================
