@@ -318,24 +318,34 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
      **/
     @Override
     public IAstNode visitPrefixExpr(CustomLangParser.PrefixExprContext ctx) {
-        String operator = ctx.prefixOp().getText();
+        return createOperationNode(ctx.prefixOp().getText(), ctx.argList().expr());
+    }
 
+    /**
+     * Visits a minus operator expression and returns the corresponding node.
+     * The minus has to be separate due to a collision with the unary minus notation.
+     *
+     * @param ctx The inner context of the minus operator call
+     * @return  an OperationNode representing the prefix expression
+     */
+    @Override public IAstNode visitMinusExpr(CustomLangParser.MinusExprContext ctx) {
+        return createOperationNode("-", ctx.argList().expr());
+    }
+
+    // Split off so we can merge visting the Minus and other operators
+    private OperationNode createOperationNode(String operator, List<CustomLangParser.ExprContext> argsList) {
         List<IAstNodeExpression> operands = new ArrayList<>();
 
-        // check if there are any arguments in the parentheses
-        if (ctx.argList() != null) {
-            for (CustomLangParser.ExprContext exprCtx : ctx.argList().expr()) {
-                var tmp = visit(exprCtx);
-                if (tmp instanceof IAstNodeExpression tmp2)
-                    operands.add(tmp2);
-                else
-                    throw new RuntimeException("One of the operands in a prefix operator wasn't an expression (this shouldn't happen)");
-            }
+        for (CustomLangParser.ExprContext exprCtx : argsList) {
+            var tmp = visit(exprCtx);
+            if (tmp instanceof IAstNodeExpression tmp2)
+                operands.add(tmp2);
+            else
+                throw new RuntimeException("One of the operands in a prefix operator wasn't an expression (this shouldn't happen)");
         }
 
         return new OperationNode(operator, operands);
     }
-
     /**
      * Visits the unary minus in the parse trie and creates the node for
      *
