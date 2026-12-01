@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
 plugins {
 	java
 	antlr
@@ -39,9 +41,15 @@ tasks.generateGrammarSource {
 }
 
 // fuzzing
+tasks.named<Test>("test") {
+	useJUnitPlatform {
+		excludeTags("fuzz")
+	}
+}
+
 var fuzzDir = layout.buildDirectory.dir("fuzz-inputs")
 
-var fuzzCount = providers.gradleProperty("fuzzCount").orElse("1000")
+var fuzzCount = providers.gradleProperty("fuzzer.fuzzCount").orElse("1000")
 
 var cleanfuzztask = tasks.register<Delete>("cleanFuzzInputs") {
 	description = "Remove fuzzer-generated test inputs"
@@ -70,7 +78,7 @@ var gengentask = tasks.register<Exec>("generateFuzzGenerator") {
 	}
 }
 
-tasks.register<Exec>("generateFuzzInputs") {
+var genfuzinputstask = tasks.register<Exec>("generateFuzzInputs") {
 	group = "verification"
 	description = "Generate programs using Grammarinator"
 
@@ -104,3 +112,35 @@ tasks.register<Exec>("generateFuzzInputs") {
 		fuzzDir.get().asFile.mkdirs()
 	}
 }
+
+fun registerTask(name: String, tag: String) {
+	tasks.register<Test>(name) {
+		group = "verification"
+		description = "Run grammar-based fuzz tests with tag $tag"
+
+		dependsOn(genfuzinputstask, tasks.testClasses)
+
+		testClassesDirs = sourceSets.test.get().output.classesDirs
+		classpath = sourceSets.test.get().runtimeClasspath
+
+		useJUnitPlatform {
+			includeTags(tag)
+		}
+
+		inputs.dir(fuzzDir)
+
+		systemProperty(
+			"fuzz.input.dir", fuzzDir.get().asFile.absolutePath
+		)
+
+		shouldRunAfter(tasks.test)
+
+		testLogging {
+			events("failed", "skipped")
+			exceptionFormat = TestExceptionFormat.FULL
+		}
+	}
+}
+
+registerTask("fuzzTest", "fuzz")
+registerTask("fuzzRegressTest", "fuzz-regression")

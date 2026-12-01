@@ -7,10 +7,8 @@ import cz.zcu.ast.ASTBuilder;
 import cz.zcu.ast.nodes.IAstNode;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
-import org.antlr.v4.runtime.RecognitionException;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.misc.ParseCancellationException;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -24,23 +22,13 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@Tag("fuzz")
 class ParserFuzzTest {
 
 	static List<Path> programs() throws IOException {
-		Path directory = Path.of(
-				System.getProperty(
-						"fuzz.input.dir",
-						"build/fuzz-inputs"
-				)
-		);
+		Path directory = Path.of(System.getProperty("fuzz.input.dir", "build/fuzz-inputs"));
 
 		try (var files = Files.list(directory)) {
-			var programs = files
-					.filter(Files::isRegularFile)
-					.filter(path -> path.toString().endsWith(".txt"))
-					.sorted()
-					.collect(Collectors.toList());
+			var programs = files.filter(Files::isRegularFile).filter(path -> path.toString().endsWith(".txt")).sorted().collect(Collectors.toList());
 
 			assertFalse(programs.isEmpty(), "No fuzz inputs found");
 
@@ -49,19 +37,10 @@ class ParserFuzzTest {
 	}
 
 	static List<Path> regressions() throws IOException {
-		Path directory = Path.of(
-				System.getProperty(
-						"fuzz.input.dir",
-						"src/test/resources/failed-tests"
-				)
-		);
+		Path directory = Path.of( "src/test/resources/failed-tests");
 
 		try (var files = Files.list(directory)) {
-			var programs = files
-					.filter(Files::isRegularFile)
-					.filter(path -> path.toString().endsWith(".txt"))
-					.sorted()
-					.collect(Collectors.toList());
+			var programs = files.filter(Files::isRegularFile).filter(path -> path.toString().endsWith(".txt")).sorted().collect(Collectors.toList());
 
 			assertFalse(programs.isEmpty(), "No fuzz inputs found");
 
@@ -69,6 +48,7 @@ class ParserFuzzTest {
 		}
 	}
 
+	@Tag("fuzz-regression")
 	@ParameterizedTest(name = "{index}: {0}")
 	@MethodSource("regressions")
 	void regressionsShouldParse(Path file) throws IOException {
@@ -76,6 +56,7 @@ class ParserFuzzTest {
 		parse(program);
 	}
 
+	@Tag("fuzz")
 	@ParameterizedTest(name = "{index}: {0}")
 	@MethodSource("programs")
 	void generatedProgramShouldParse(Path file) throws IOException {
@@ -84,16 +65,12 @@ class ParserFuzzTest {
 	}
 
 	private void parse(String program) {
-		var lexer = new CustomLangLexer(
-				CharStreams.fromString(program)
-		);
+		var lexer = new CustomLangLexer(CharStreams.fromString(program));
 
 		lexer.removeErrorListeners();
 		lexer.addErrorListener(Main.ThrowingErrorListener.INSTANCE);
 
-		var parser = new CustomLangParser(
-				new CommonTokenStream(lexer)
-		);
+		var parser = new CustomLangParser(new CommonTokenStream(lexer));
 
 		parser.removeErrorListeners();
 		parser.addErrorListener(Main.ThrowingErrorListener.INSTANCE);
@@ -111,10 +88,6 @@ class ParserFuzzTest {
 //		CodeGenerator codegen = new CodeGenerator();
 //		var code = codegen.compile(mytree);
 
-		assertEquals(
-				Token.EOF,
-				parser.getCurrentToken().getType(),
-				"Parser did not consume the entire input"
-		);
+		assertEquals(Token.EOF, parser.getCurrentToken().getType(), "Parser did not consume the entire input");
 	}
 }
