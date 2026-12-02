@@ -21,7 +21,7 @@ import java.util.List;
  * @author Michael Hladky, Victor Verner
  * @version 1.0
  ********************************************/
-public class CallNode implements IAstNode {
+public class CallNode implements IAstNodeExpression {
 
     /** the name of the function or procedure being called **/
     public String identifierName;
@@ -115,5 +115,10 @@ public class CallNode implements IAstNode {
         instr.add(new IntInstruction(-n)); // remove the parameters from the stack
 
         return instr;
+    }
+
+    @Override
+    public Symbol.VarType getExpressionResultType() {
+        return SymbolTable.SYMBOL_TABLE.getSymbol(this.identifierName).vtype();
     }
 }

@@ -97,10 +97,6 @@ callTail
 
 // ==============================================================================
 
-assignStat
-    : ID (ASSIGN | EQUAL) expr SEMI
-    ;
-
 // cycles
 
 forStat
@@ -146,12 +142,16 @@ expr
     : prefixOp LPAREN argList RPAREN            #prefixExpr			// Binary op +(2, 2) or <(a, b)
     | NEGATION LPAREN expr RPAREN				#negationExpr		// negation
     | ID ( LPAREN argList? RPAREN )?   			#callExpr			// call of function or a variable: myFunc(1, 2), its united so that it doesnt do collisions
-    | MINUS ( LPAREN expr COMMA expr RPAREN )  #minusExpr	// minus: -5 or -+(2, 2)
-    | MINUS expr                                #unaryMinusExpr
+    | MINUS  minusFollow						#minusFollowExpr	// either unary minus or a minus expression
     | INT_LITERAL								#intLitExpr			// numbers, text, booleans
     | REAL_LITERAL								#realLitExpr
     | STRING_LITERAL 							#strLitExpr
     | BOOL_LITERAL 								#boolLitExpr
+    ;
+
+minusFollow
+    : expr                                		#unaryMinusExpr
+    | LPAREN argList RPAREN						#minusExpr
     ;
 
 prefixOp
@@ -159,7 +159,7 @@ prefixOp
     ;
 
 compareOp
-    : LESS | GREATER | LESS_EQ | GREATER_EQ | NEQ_OP | EQUAL
+    : LESS | GREATER | LESS_EQ | GREATER_EQ | NEQ_OP | EQUAL | AND | OR | NEGATION
     ;
 
 // ==========================================

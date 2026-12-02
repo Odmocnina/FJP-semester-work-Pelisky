@@ -29,6 +29,9 @@ public class SymbolTable {
 	/** Global scope, here goes all constants, function, procedures **/
 	public static final Scope GLOBAL_SCOPE = new Scope(null, "Global");
 
+	// TODO: specific scopes for functions, procedures and constants, so they can be recovered from anywhere
+	// (Global scope doesn't actually contain anything, it just has child scopes - maybe we should rewrite it a bit)
+
 	/** Public instance of the singleton, symbol table needs to be seen in whole project so it singleton **/
 	public static final SymbolTable SYMBOL_TABLE = new SymbolTable();
 

@@ -1,6 +1,7 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
+import cz.zcu.codegen.instructions.LitInstruction;
 import cz.zcu.codegen.instructions.OperationInstruction;
 import cz.zcu.codegen.instructions.OperationPar;
 import cz.zcu.exceptions.InvalidNumberOfParameters;
@@ -9,6 +10,7 @@ import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,18 +48,57 @@ public class OperationNode implements IAstNodeExpression {
      **/
     @Override
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
+        // TODO: check for correct expression value types
         // check for invalid number of parameters
-        if (operands.isEmpty() || ((operands.size() == 1) && (!operator.equals("-")))) {
-            throw new InvalidNumberOfParameters(String.format("Operator '%s'", this.operator));
-        }
         for (IAstNode operand : operands) {
             operand.analyze(tableOfCurrentScope);
+        }
+        if (operands.isEmpty()) {
+            throw new InvalidNumberOfParameters(String.format("Operator '%s'", this.operator), "nonzero", 0);
+        }
+
+        var firstExprResult = operands.getFirst().getExpressionResultType();
+        if (operator.equals("!")) {
+            if (operands.size() != 1) {
+                throw new InvalidNumberOfParameters("Operator '!'", "one", operands.size());
+            }
+            if (operands.getFirst().getExpressionResultType() != Symbol.VarType.BOOL) {
+                throw new TypeMismatch(Symbol.VarType.BOOL.name(), operands.getFirst().getExpressionResultType().name());
+            }
+        } else if ((operands.size() == 1) && (!operator.equals("-")) || (isBinary() && operands.size() != 2)) {
+            throw new InvalidNumberOfParameters(String.format("Operator '%s'", this.operator), this.isBinary() ? "2" : "nonzero", operands.size());
+        } else {
+            // now, we have the correct number of parameters and we aren't checking the "!" operator
+            if ((isComparator() || isNumeric()) && ((firstExprResult == Symbol.VarType.VOID) || (firstExprResult == Symbol.VarType.BOOL))) {
+                throw new TypeMismatch(Symbol.VarType.INT.name(), firstExprResult.name());
+            } else if (isLogical() && firstExprResult != Symbol.VarType.BOOL) {
+                throw new TypeMismatch(Symbol.VarType.BOOL.name(), firstExprResult.name());
+            }
         }
         // check that all operands have the same type
         if (operands.stream().map(IAstNodeExpression::getExpressionResultType).distinct().count() > 1) {
             // there must be at least two elements for this to happen so we can safely assume nonnulls
             throw new TypeMismatch(operands.get(0).getExpressionResultType().name(), operands.get(1).getExpressionResultType().name());
         }
+    }
+
+    // only ever takes two args, except for the '!'
+    private boolean isBinary() {
+        return isComparator() || isLogical();
+    }
+    // take numerics only
+    private boolean isComparator() {
+        return operator.equals("=") || operator.equals("!=") || operator.equals("<") || operator.equals("<=") || operator.equals(">=") || operator.equals(">");
+    }
+
+    // also take numerics only
+    private boolean isNumeric() {
+        return operator.equals("+") || operator.equals("-") || operator.equals("*") || operator.equals("/") || operator.equals("%");
+    }
+
+    // take booleans only
+    private boolean isLogical() {
+        return operator.equals("&") || operator.equals("|") || operator.equals("!");
     }
 
     /**
@@ -69,13 +110,42 @@ public class OperationNode implements IAstNodeExpression {
     @Override
     public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
         var instructions = new ArrayList<Instruction>();
-        for (IAstNode operand : operands) {
-            instructions.addAll(operand.generate(tableOfCurrentScope));
-        }
         if (operands.size() == 1 && operator.equals("-")) {
+            for (IAstNode operand : operands) {
+                instructions.addAll(operand.generate(tableOfCurrentScope));
+            }
             instructions.add(new OperationInstruction(OperationPar.OPS.UMIN));
+        } else if (operator.equals("!") || operator.equals("&") || operator.equals("|")) {
+            for (IAstNode operand : operands) {
+                instructions.addAll(operand.generate(tableOfCurrentScope));
+            }
+            // TODO: allow numbers for these operators?
+            switch (operator) {
+                case "&" -> {
+                    instructions.add(new OperationInstruction(OperationPar.OPS.MUL));
+                    instructions.add(new LitInstruction(0));
+                    instructions.add(new OperationInstruction(OperationPar.OPS.MOR));
+                }
+                case "|" -> {
+                    instructions.add(new OperationInstruction(OperationPar.OPS.ADD));
+                    instructions.add(new LitInstruction(0));
+                    instructions.add(new OperationInstruction(OperationPar.OPS.MOR));
+                }
+                case "!" -> {
+                    instructions.add(new LitInstruction(0));
+                    instructions.add(new OperationInstruction(OperationPar.OPS.EQU));
+                }
+            }
+
         } else {
-        	instructions.add(new OperationInstruction(OperationPar.fromcharacter(operator)));
+            var opin = new OperationInstruction(OperationPar.fromcharacter(operator));
+            // For X operands, we need X-1 binary operations
+            // interleave so intuitive ordering of operations is preserved
+            instructions.addAll(operands.getFirst().generate(tableOfCurrentScope));
+            for (int i = 1; i < operands.size(); i++) {
+                instructions.addAll(operands.get(i).generate(tableOfCurrentScope));
+        		instructions.add(opin);
+            }
         }
         return instructions;
     }
@@ -85,7 +155,7 @@ public class OperationNode implements IAstNodeExpression {
         return switch (operator) {
             // should already be analyzed and checked that all values are the same
             case "+" , "-", "*", "/" -> operands.getFirst().getExpressionResultType(); // int or real
-            case "<", ">", "<=", ">=", "!=", "=" -> Symbol.VarType.BOOL;
+            case "<", ">", "<=", ">=", "!=", "=", "&", "|", "!" -> Symbol.VarType.BOOL;
 			default -> throw new RuntimeException("Unknown operator: " + operator);
         };
     }

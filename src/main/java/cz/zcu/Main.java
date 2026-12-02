@@ -42,7 +42,7 @@ public class Main {
                                 int line, int charPositionInLine,
                                 String msg, RecognitionException e) {
             // Vyhození výjimky s přesným řádkem, pozicí a popisem chyby
-            throw new ParseCancellationException("Error on line: " + line + " (character " + charPositionInLine + "): " + msg);
+            throw new ParseCancellationException("Error on line: " + line + " (character " + charPositionInLine + "): " + msg, e);
         }
     }
 
@@ -57,20 +57,23 @@ public class Main {
         CharStream input = CharStreams.fromString("""
 				Program HelloWorld;
 				
+				Const {
+                    int c := 1;
+                }
+				Procedures {
+				    
+				    procedure1() {
+                        WriteLn(67);
+                    }
+				
+				    procedure2(par1: int, par2: int) {
+                        var int t := +(par1, par2);
+                    }
+				}
+				
 				Code {
-					var int a := 1;
-					a := 9;
-					// A -> Z+1
-					// fails on typemismatch exception due to typecheck
-					
-				//	procedure2(1, 5);
-				//	procedure2(a, a);
-					
-					
-				    while (>(a, 10)) do {
-				    	a := +(a,1);
-				    	WriteLn(+(a, 65));
-				    }
+					if (=(2, 3)) then {
+					}
 				}""");
 
         // make a tokes from our input code
