@@ -73,6 +73,7 @@ statement
     | whileStat		#whileStatement		// while cycle
     | doWhileStat	#doWhileStatement	// do while cycle
     | repeatStat	#repeatStatement	// repeat cycle
+    | untilRepeatStat	#untilRepeatStatement	// until repeat cycle
     | ifStat		#ifStatement		// if condition
     | returnStat	#returnStatement	// return from fnc
     ;
@@ -116,6 +117,10 @@ doWhileStat
 
 repeatStat
     : REPEAT block UNTIL LPAREN expr RPAREN SEMI
+    ;
+
+untilRepeatStat
+    : UNTIL LPAREN expr RPAREN REPEAT block
     ;
 
 // ---------------

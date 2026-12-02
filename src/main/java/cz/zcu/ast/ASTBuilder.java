@@ -184,6 +184,63 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
     }
 
     /**
+     * Visits a do while statement in the parse tree and constructs a corresponding WhileNode in the abstract syntax
+     * tree (AST).
+     *
+     * @param ctx the parse tree
+     * @return a DoWhileNode representing the do while loop
+     **/
+    @Override
+    public IAstNode visitDoWhileStat(CustomLangParser.DoWhileStatContext ctx) {
+        IAstNode body = visit(ctx.block());
+        IAstNode condition = visit(ctx.expr());
+
+        if (condition instanceof IAstNodeExpression c) {
+            return new DoWhileNode(c, body);
+        } else {
+            throw new RuntimeException("Condition of do-while statement was not an expression");
+        }
+    }
+
+    /**
+     * Visits a repeat statement in the parse tree and constructs a corresponding WhileNode in the abstract syntax
+     * tree (AST).
+     *
+     * @param ctx the parse tree
+     * @return a RepeatNode representing the repeat loop
+     **/
+    @Override
+    public IAstNode visitRepeatStat(CustomLangParser.RepeatStatContext ctx) {
+        IAstNode body = visit(ctx.block());
+        IAstNode condition = visit(ctx.expr());
+
+        if (condition instanceof IAstNodeExpression c) {
+            return new RepeatNode(c, body);
+        } else {
+            throw new RuntimeException("Condition of do-while statement was not an expression");
+        }
+    }
+
+    /**
+     * Visits until repeat statement in the parse tree and constructs a corresponding WhileNode in the abstract syntax
+     * tree (AST).
+     *
+     * @param ctx the parse tree
+     * @return a RepeatNode representing the repeat loop
+     **/
+    @Override
+    public IAstNode visitUntilRepeatStat(CustomLangParser.UntilRepeatStatContext ctx) {
+        IAstNode body = visit(ctx.block());
+        IAstNode condition = visit(ctx.expr());
+
+        if (condition instanceof IAstNodeExpression c) {
+            return new UntilRepeatNode(c, body);
+        } else {
+            throw new RuntimeException("Condition of do-while statement was not an expression");
+        }
+    }
+
+    /**
      * Visits an if statement in the parse tree and constructs a corresponding IfElseNode in the abstract syntax tree
      * (AST).
      *

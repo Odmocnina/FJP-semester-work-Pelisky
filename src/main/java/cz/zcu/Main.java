@@ -57,31 +57,17 @@ public class Main {
         CharStream input = CharStreams.fromString("""
 				Program HelloWorld;
 				
-				Const {
-                    int c := 1;
-                }
-				Procedures {
-				    
-				    procedure1() {
-                        WriteLn(67);
-                    }
-				
-				    procedure2(par1: int, par2: int) {
-                        var int t := +(par1, par2);
-                    }
-				}
-				
 				Code {
 					var int a := 1;
-					a := 2;
+					a := 9;
 					// A -> Z+1
 					// fails on typemismatch exception due to typecheck
 					
-					procedure2(1, 5);
-					procedure2(a, a);
+				//	procedure2(1, 5);
+				//	procedure2(a, a);
 					
 					
-				    while (=(a, 10)) do {
+				    while (>(a, 10)) do {
 				    	a := +(a,1);
 				    	WriteLn(+(a, 65));
 				    }
