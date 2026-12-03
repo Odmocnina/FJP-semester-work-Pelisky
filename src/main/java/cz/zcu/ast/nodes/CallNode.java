@@ -1,11 +1,8 @@
 package cz.zcu.ast.nodes;
 
-import cz.zcu.codegen.instructions.CalInstruction;
-import cz.zcu.codegen.instructions.Instruction;
-import cz.zcu.codegen.instructions.IntInstruction;
-import cz.zcu.codegen.instructions.WriteInstruction;
+import cz.zcu.codegen.instructions.*;
 import cz.zcu.exceptions.IncorrectNumberOfAruguments;
-import cz.zcu.exceptions.NotImplemented;
+import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.exceptions.UnknownSymbol;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
@@ -27,7 +24,7 @@ public class CallNode implements IAstNodeExpression {
     public String identifierName;
 
     /** the list of arguments passed to the function or procedure **/
-    public List<IAstNode> arguments;
+    public List<IAstNodeExpression> arguments;
 
     /**
      * Creates a new call node with the given identifier name and list of arguments.
@@ -35,7 +32,7 @@ public class CallNode implements IAstNodeExpression {
      * @param identifierName the name of the function or procedure being called
      * @param arguments the list of arguments passed to the function or procedure
      **/
-    public CallNode(String identifierName, List<IAstNode> arguments) {
+    public CallNode(String identifierName, List<IAstNodeExpression> arguments) {
         this.identifierName = identifierName;
         this.arguments = arguments;
     }
@@ -53,11 +50,11 @@ public class CallNode implements IAstNodeExpression {
             if (arguments.size() != 1) {
                 throw new IncorrectNumberOfAruguments("'" + identifierName + "' expects 1 argument, got " + arguments.size());
             }
-            arguments.get(0).analyze(scope);
+            arguments.getFirst().analyze(scope);
             return;
         }
 
-        Symbol symbol = SymbolTable.SYMBOL_TABLE.getSymbol(scope, this.identifierName);
+        Symbol symbol = SymbolTable.SYMBOL_TABLE.getSymbol(SymbolTable.GLOBAL_SCOPE, this.identifierName);
 
         // if name of procedure/fuction was not found throw exception
         if (symbol == null) {
@@ -71,9 +68,20 @@ public class CallNode implements IAstNodeExpression {
 
         // check for correct number of parameters for the function
         if (symbol.value() instanceof IAstNodeCallable callable) {
-            if (arguments.size() != callable.getParams().size()) {
-                throw new IncorrectNumberOfAruguments("'" + this.identifierName + "' expects " + callable.getParams().size()
+            // functions have an extra argument as a hack for returning a value, needs to be ignored here
+            var paramoffset = symbol.stype() == Symbol.SymbolType.FUNCTION ? 1 : 0;
+            var expParams = callable.getParams();
+            if (arguments.size() != (expParams.size() - paramoffset)) {
+                throw new IncorrectNumberOfAruguments("'" + this.identifierName + "' expects " + expParams.size()
                         + " arguments, got " + arguments.size());
+            }
+
+            for (int i = 0; i < arguments.size(); i++) {
+                var realval = arguments.get(i).getExpressionResultType();
+                var expval = Symbol.VarType.valueOf(expParams.get(i+paramoffset).type().toUpperCase());
+                if (expval != realval) {
+                    throw new TypeMismatch(expval.name(), realval.name());
+                }
             }
 
             // check arguments from left to right
@@ -93,10 +101,10 @@ public class CallNode implements IAstNodeExpression {
      **/
     @Override
     public List<Instruction> generate(SymbolTable.Scope scope) {
-        ArrayList<Instruction> instr = new ArrayList<Instruction>();
+        ArrayList<Instruction> instr = new ArrayList<>();
         // in case of build in functions - WriteLn, ReadLn
         if (SemanticHelper.isBuiltIn(this.identifierName)) {
-            instr.addAll(arguments.get(0).generate(scope));
+            instr.addAll(arguments.getFirst().generate(scope));
             // TO-DO here give branch for read
             instr.add(new WriteInstruction());
             return instr;
@@ -106,6 +114,10 @@ public class CallNode implements IAstNodeExpression {
         if (symbol.value() instanceof IAstNodeCallable callable) {
             int n = arguments.size();
 
+            if (symbol.stype() == Symbol.SymbolType.FUNCTION) {
+                // prepare return value, this must not be added to arguments, since it would get cleaned up
+                instr.add(new LitInstruction(0));
+            }
             // skip the space for the header (SB, DB, return address) of the new frame
             //   instr.add(new IntInstruction(3));
             // process parameters

@@ -259,6 +259,10 @@ public class SymbolTable {
 			return parent;
 		}
 
+		public Scope getChild(String name) {
+			return children.stream().filter(s -> s.funcname.equals(name)).findFirst().orElse(null);
+		}
+
 		@Override
 		public String toString() {
 			return "Scope{" +

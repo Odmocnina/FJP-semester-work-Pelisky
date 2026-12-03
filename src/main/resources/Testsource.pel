@@ -5,14 +5,14 @@ Const {
 }
 
 Procedures {
-	procedure1() {
-		WriteLn(67);
-	}
-	procedure2(par1: int, par2: int) {
-		var int t := +(par1, par2);
+}
+
+Functions {
+	add(x: int, y: int): int {
+		return +(x,y);
 	}
 }
 
 Code {
-	procedure1();
+	WriteLn(add(24, 24));
 }

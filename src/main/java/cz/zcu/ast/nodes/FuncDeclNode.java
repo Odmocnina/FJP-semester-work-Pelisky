@@ -1,6 +1,10 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
+import cz.zcu.codegen.instructions.IntInstruction;
+import cz.zcu.codegen.instructions.RetInstruction;
+import cz.zcu.exceptions.VariableRedeclaration;
+import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
 import java.util.ArrayList;
@@ -28,15 +32,28 @@ public class FuncDeclNode extends ProcDeclNode {
     public FuncDeclNode(String name, List<Parameter> parameters, String returnType, BlockNode body) {
         super(name, parameters, body);
         this.returnType = returnType;
+        // return is a reserved keyword so we know it can't be used as another parameter name
+        this.parameters.addFirst(new Parameter("return", returnType));
     }
 
     @Override
-    public void analyze(SymbolTable.Scope scope) throws Exception {
-        // TODO: pushScope(name), vložit parametry jako lokální proměnné, analyzovat body, popScope
+    public void declare() {
+        var global = SymbolTable.GLOBAL_SCOPE;
+        if (SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(global, this.name) != null) {
+            throw new VariableRedeclaration(this.name);
+        }
+        SymbolTable.SYMBOL_TABLE.putSymbol(global,
+                new Symbol(this.name, Symbol.SymbolType.FUNCTION, Symbol.VarType.valueOf(returnType.toUpperCase()),-1, this));
     }
 
     @Override
     public List<Instruction> generate(SymbolTable.Scope scope) {
-        return new ArrayList<>(); // TODO
+        ArrayList<Instruction> instr = new ArrayList<>();
+        instr.add(entryLabel);
+        instr.add(new IntInstruction(3 ));
+        instr.addAll(body.generate(procScope));
+
+        instr.add(new RetInstruction());
+        return instr;
     }
 }

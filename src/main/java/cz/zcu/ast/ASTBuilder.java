@@ -129,13 +129,18 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
 
         // if followed by (), its calling of subprogram
         if (ctx.callTail() != null) {
-            List<IAstNode> arguments = new ArrayList<>();
+            List<IAstNodeExpression> arguments = new ArrayList<>();
 
             // if there are some parameters in ()
             if (ctx.callTail().argList() != null) {
                 // go over all parameters separated by , and process them
                 for (CustomLangParser.ExprContext exprCtx : ctx.callTail().argList().expr()) {
-                    arguments.add(visit(exprCtx));
+                    var tmp = visit(exprCtx);
+                    if (tmp instanceof IAstNodeExpression e) {
+                        arguments.add(e);
+                    } else {
+                        throw new RuntimeException("Argument to callable statement was not an expression (this shouldn't happen)");
+                    }
                 }
             }
             return new CallNode(identifierName, arguments);
@@ -283,13 +288,18 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
         }
 
         // if there are () it's a function call, we need to process the arguments
-        List<IAstNode> arguments = new ArrayList<>();
+        List<IAstNodeExpression> arguments = new ArrayList<>();
 
         // check if there are any arguments, go over all parameters separated by ,
         // and process them
         if (ctx.argList() != null) {
             for (CustomLangParser.ExprContext exprCtx : ctx.argList().expr()) {
-                arguments.add(visit(exprCtx));
+                var tmp = visit(exprCtx);
+                if (tmp instanceof IAstNodeExpression e) {
+                    arguments.add(e);
+                } else {
+                    throw new RuntimeException("Argument to callable expression was not an expression (this shouldn't happen)");
+                }
             }
         }
 
@@ -447,7 +457,12 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
 
     @Override
     public IAstNode visitReturnStat(CustomLangParser.ReturnStatContext ctx) {
-        return new ReturnNode(visit(ctx.expr()));
+        var tmp = visit(ctx.expr());
+        if (tmp instanceof IAstNodeExpression e) {
+            return new ReturnNode(e);
+        } else {
+            throw new RuntimeException("Value for return was not an expression (this shouldn't happen)");
+        }
     }
 
     private List<Parameter> buildParams(CustomLangParser.ParamListContext ctx) {

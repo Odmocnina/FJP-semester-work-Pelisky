@@ -68,6 +68,12 @@ public class ProgramNode implements IAstNode {
         for (ProcDeclNode p : procedures) {
             p.analyze(SymbolTable.GLOBAL_SCOPE);
         }
+        for (FuncDeclNode f : functions) {
+            f.declare();
+        }
+        for (FuncDeclNode f : functions) {
+            f.analyze(SymbolTable.GLOBAL_SCOPE);
+        }
         if (codeBlock != null) {
             codeBlock.analyze(tableOfCurrentScope);
         }
@@ -88,6 +94,9 @@ public class ProgramNode implements IAstNode {
         instr.add(new JumpInstruction(mainLabel.getPar()));   // přeskočit kód procedur
         for (ProcDeclNode p : procedures) {
             instr.addAll(p.generate(SymbolTable.GLOBAL_SCOPE));
+        }
+        for (FuncDeclNode f : functions) {
+            instr.addAll(f.generate(SymbolTable.GLOBAL_SCOPE));
         }
         instr.add(mainLabel);
 
