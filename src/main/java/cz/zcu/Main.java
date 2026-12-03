@@ -9,9 +9,12 @@ import org.antlr.v4.runtime.tree.*;
 import org.antlr.v4.gui.TreeViewer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.core.util.Loader;
 
 import javax.swing.*;
+import java.io.IOException;
 import java.util.Arrays;
+import java.util.ResourceBundle;
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 
@@ -54,27 +57,32 @@ public class Main {
      **/
     public static void main(String[] args) throws Exception {
         // create a stream of the code from our code file
-        CharStream input = CharStreams.fromString("""
-				Program HelloWorld;
-				
-				Const {
-                    int c := 1;
-                }
-				Procedures {
-				    
-				    procedure1() {
-                        WriteLn(67);
-                    }
-				
-				    procedure2(par1: int, par2: int) {
-                        var int t := +(par1, par2);
-                    }
-				}
-				
-				Code {
-					procedure2(1 ,2);
-					procedure1();
-				}""");
+		CharStream input;
+		if (args.length > 0) {
+			 input = CharStreams.fromStream(Loader.getResourceAsStream("Testsource.pel", Main.class.getClassLoader()));
+		} else {
+			input = CharStreams.fromString("""
+					Program HelloWorld;
+					
+					Const {
+					                int c := 1;
+					            }
+					Procedures {
+					
+					    procedure1() {
+					                    WriteLn(67);
+					                }
+					
+					    procedure2(par1: int, par2: int) {
+					                    var int t := +(par1, par2);
+					                }
+					}
+					
+					Code {
+						procedure2(1 ,2);
+						procedure1();
+					}""");
+		}
 
         // make a tokes from our input code
         CustomLangLexer lexer = new CustomLangLexer(input);
@@ -104,15 +112,17 @@ public class Main {
             logger.debug(tree.toStringTree());
 
             // === grafic showing of the tree ===
-            JFrame frame = new JFrame("Syntactic tree - CustomLang");
-            JPanel panel = new JPanel();
-            TreeViewer viewer = new TreeViewer(Arrays.asList(parser.getRuleNames()), tree);
-            viewer.setScale(1.2);
-            panel.add(viewer);
-            frame.add(new JScrollPane(panel));
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setSize(800, 600);
-            frame.setVisible(true);
+			if (args.length == 0) {
+				JFrame frame = new JFrame("Syntactic tree - CustomLang");
+				JPanel panel = new JPanel();
+				TreeViewer viewer = new TreeViewer(Arrays.asList(parser.getRuleNames()), tree);
+				viewer.setScale(1.2);
+				panel.add(viewer);
+				frame.add(new JScrollPane(panel));
+				frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+				frame.setSize(800, 600);
+				frame.setVisible(true);
+			}
 
 
 			CodeGenerator codegen = new CodeGenerator();

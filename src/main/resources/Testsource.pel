@@ -1,0 +1,18 @@
+Program HelloWorld;
+
+Const {
+    int c := 1;
+}
+
+Procedures {
+	procedure1() {
+		WriteLn(67);
+	}
+	procedure2(par1: int, par2: int) {
+		var int t := +(par1, par2);
+	}
+}
+
+Code {
+	procedure1();
+}
