@@ -47,8 +47,7 @@ public class StringNode implements IAstNode {
 	 * @return
 	 **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
-
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
 		throw new NotImplemented(this.getClass().getCanonicalName());
     }
 }

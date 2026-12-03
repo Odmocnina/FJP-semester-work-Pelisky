@@ -100,8 +100,8 @@ public class CallNode implements IAstNodeExpression {
      * @return list of PL/0 instructions for the call
      **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope scope) {
-        ArrayList<Instruction> instr = new ArrayList<>();
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope scope) {
+        ArrayList<Instruction<? extends Instruction.Par>> instr = new ArrayList<>();
         // in case of build in functions - WriteLn, ReadLn
         if (SemanticHelper.isBuiltIn(this.identifierName)) {
             instr.addAll(arguments.getFirst().generate(scope));

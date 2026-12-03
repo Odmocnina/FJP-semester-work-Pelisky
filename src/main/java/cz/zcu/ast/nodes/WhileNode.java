@@ -1,7 +1,6 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.*;
-import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
@@ -61,8 +60,8 @@ public class WhileNode implements IAstNode {
      * @return instructions of while cycle
      **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
-        List<Instruction> instr = new ArrayList<>();
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
+        var instr = new ArrayList<Instruction<? extends Instruction.Par>>();
         var endlab = new LabelInstruction("whileloopend");
         var startlab = new LabelInstruction("whileloopstart");
         instr.add(startlab);

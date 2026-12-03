@@ -12,9 +12,7 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.core.util.Loader;
 
 import javax.swing.*;
-import java.io.IOException;
 import java.util.Arrays;
-import java.util.ResourceBundle;
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 

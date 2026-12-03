@@ -70,7 +70,7 @@ public class AssignNode implements IAstNode {
      * @return
      **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
         // generate code for the expression on the right side of the assignment
 		var instr = new ArrayList<>(expression.generate(tableOfCurrentScope));
         instr.add(new StoreInstruction(0, SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.identifierName).address()));

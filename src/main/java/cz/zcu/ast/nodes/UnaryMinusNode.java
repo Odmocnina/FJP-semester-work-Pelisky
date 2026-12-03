@@ -51,7 +51,7 @@ public class UnaryMinusNode implements IAstNodeExpression {
      * @return
      **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
         var instr = new ArrayList<>(expression.generate(tableOfCurrentScope));
         instr.add(new OperationInstruction(OperationPar.OPS.UMIN)); //
         return instr;

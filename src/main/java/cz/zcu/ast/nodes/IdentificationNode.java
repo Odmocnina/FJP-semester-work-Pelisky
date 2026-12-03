@@ -56,7 +56,7 @@ public class IdentificationNode implements IAstNodeExpression {
 	 * @return list of instructions that of idetification
 	 **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
         Symbol s = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name);
 
         // in case of constant give the value

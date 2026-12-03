@@ -86,8 +86,8 @@ public class ForNode implements IAstNode {
      * @return list of PL/0 instructions
      **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
-        var instr = new ArrayList<Instruction>();
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
+        var instr = new ArrayList<Instruction<? extends Instruction.Par>>();
 		instr.add(new IntInstruction(2)); // from and to values
 
 		// store initial expression

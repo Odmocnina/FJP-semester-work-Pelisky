@@ -5,7 +5,6 @@ import cz.zcu.codegen.instructions.IntInstruction;
 import cz.zcu.symboltable.SymbolTable;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
@@ -56,9 +55,9 @@ public class BlockNode implements IAstNode {
      * @return
      **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
         // Block itself does nothing, commands in it may do something
-        var instr = new ArrayList<Instruction>();
+        var instr = new ArrayList<Instruction<? extends  Instruction.Par>>();
         var nodecls = statements.stream().filter(node -> (node instanceof VarDeclNode)).count();
         instr.add(new IntInstruction(nodecls));
         for (IAstNode statement : statements) {

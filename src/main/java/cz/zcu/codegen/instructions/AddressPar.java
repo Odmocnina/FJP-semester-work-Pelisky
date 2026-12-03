@@ -1,7 +1,5 @@
 package cz.zcu.codegen.instructions;
 
-import cz.zcu.exceptions.NotImplemented;
-
 /******************************************
  * Record for holding address for if or cycles
  *

@@ -86,8 +86,8 @@ public class ProgramNode implements IAstNode {
      * @return instructions of the program
      **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
-        ArrayList<Instruction> instr = new ArrayList<Instruction>();
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
+        var instr = new ArrayList<Instruction<? extends Instruction.Par>>();
         LabelInstruction mainLabel = new LabelInstruction("main");
 
         // add main label for the start of the program

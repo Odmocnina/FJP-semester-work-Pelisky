@@ -96,8 +96,8 @@ public class ProcDeclNode implements IAstNodeCallable {
      * @return code of the procedure
      **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope scope) {
-        ArrayList<Instruction> instr = new ArrayList<>();
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope scope) {
+        var instr = new ArrayList<Instruction<? extends Instruction.Par>>();
         instr.add(entryLabel);
         instr.add(new IntInstruction(3 )); // header of the method (SL - static link (adress of the top of the
         // stack used for the method), DL - dynamic link (top of the stack of the method that called this method),

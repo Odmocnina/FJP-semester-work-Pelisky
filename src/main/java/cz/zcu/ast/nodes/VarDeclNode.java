@@ -88,7 +88,7 @@ public class VarDeclNode implements IAstNode {
      * @return list of instructions of the variable declaration
      **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
         if (this.expression == null) {
             return List.of();
         }

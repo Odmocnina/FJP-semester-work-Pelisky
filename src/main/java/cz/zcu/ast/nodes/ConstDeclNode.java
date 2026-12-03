@@ -85,7 +85,7 @@ public class ConstDeclNode implements IAstNode {
      * @return List of PL/0 instructions, here nothing
      **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope scope) {
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope scope) {
         return List.of(); // constant definition does nothing by itself
     }
 }

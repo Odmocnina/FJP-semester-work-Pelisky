@@ -1,7 +1,6 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.*;
-import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
@@ -61,8 +60,8 @@ public class DoWhileNode implements IAstNode {
      * @return instructions of do-while cycle
      **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
-        List<Instruction> instr = new ArrayList<>();
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
+        var instr = new ArrayList<Instruction<? extends Instruction.Par>>();
         LabelInstruction endlab = new LabelInstruction("dowhileloopend");
         LabelInstruction startlab = new LabelInstruction("dowhileloopstart");
         instr.add(startlab);

@@ -2,7 +2,6 @@ package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.LitInstruction;
-import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
@@ -45,7 +44,7 @@ public class BooleanNode implements IAstNodeExpression {
 	 * @param tableOfCurrentScope the current scope for code generation
 	 * @return
 	 **/
-    public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
         // insert to the stack depending on if the boolean value is 0 or 1
         return List.of(new LitInstruction(this.value ? 1 : 0));
     }

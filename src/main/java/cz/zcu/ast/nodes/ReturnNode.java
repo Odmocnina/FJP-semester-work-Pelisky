@@ -6,7 +6,6 @@ import cz.zcu.exceptions.MisplacedReturnException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
-import java.awt.event.WindowStateListener;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,7 +31,7 @@ public class ReturnNode implements IAstNode {
     }
 
     @Override
-    public List<Instruction> generate(SymbolTable.Scope scope) {
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope scope) {
         var ret = SymbolTable.SYMBOL_TABLE.getSymbol(scope, "return");
         var instr = new ArrayList<>(this.expression.generate(scope));
         instr.add(new StoreInstruction(ret.level(), ret.address()));

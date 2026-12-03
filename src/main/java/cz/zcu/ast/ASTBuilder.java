@@ -3,7 +3,6 @@ package cz.zcu.ast;
 import cz.zcu.CustomLangBaseVisitor;
 import cz.zcu.CustomLangParser;
 import cz.zcu.ast.nodes.*;
-import cz.zcu.exceptions.TypeMismatch;
 
 import java.util.ArrayList;
 import java.util.List;

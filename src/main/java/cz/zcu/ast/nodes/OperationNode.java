@@ -5,12 +5,10 @@ import cz.zcu.codegen.instructions.LitInstruction;
 import cz.zcu.codegen.instructions.OperationInstruction;
 import cz.zcu.codegen.instructions.OperationPar;
 import cz.zcu.exceptions.InvalidNumberOfParameters;
-import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
-import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -108,8 +106,8 @@ public class OperationNode implements IAstNodeExpression {
      * @return
      **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
-        var instructions = new ArrayList<Instruction>();
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
+        var instructions = new ArrayList<Instruction<? extends Instruction.Par>>();
         if (operands.size() == 1 && operator.equals("-")) {
             for (IAstNode operand : operands) {
                 instructions.addAll(operand.generate(tableOfCurrentScope));

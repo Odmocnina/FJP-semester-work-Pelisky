@@ -1,6 +1,5 @@
 package cz.zcu.codegen;
 
-import cz.zcu.ast.nodes.BlockNode;
 import cz.zcu.ast.nodes.IAstNode;
 import cz.zcu.ast.nodes.ProgramNode;
 import cz.zcu.codegen.instructions.Instruction;

@@ -2,7 +2,6 @@ package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.LitInstruction;
-import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 import cz.zcu.utils.Constants;
@@ -47,7 +46,7 @@ public class RealNode implements IAstNodeExpression {
 	 * @return instructions of the real number
 	 **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
 		int scaledValue = (int) Math.round(value * Constants.REAL_NUMBERS_SCALE);
         return List.of(new LitInstruction(scaledValue));
     }

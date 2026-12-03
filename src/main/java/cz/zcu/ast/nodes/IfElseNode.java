@@ -4,12 +4,10 @@ import cz.zcu.codegen.instructions.CondJumpInstruction;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.JumpInstruction;
 import cz.zcu.codegen.instructions.LabelInstruction;
-import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
-import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -70,7 +68,7 @@ public class IfElseNode implements IAstNode {
      * @return list PL/0 instructions for representation if else
      **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
         // names of labels here end blocks, the meanings are therefore flipped (false is jumped to when cond is true)
 		var cond = new ArrayList<>(condition.generate(tableOfCurrentScope));
         var trueblock = new ArrayList<>(thenBlock.generate(tableOfCurrentScope));

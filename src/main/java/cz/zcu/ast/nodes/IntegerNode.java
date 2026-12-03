@@ -46,7 +46,7 @@ public class IntegerNode implements IAstNodeExpression {
 	 * @return The literal value
 	 **/
     @Override
-    public List<Instruction> generate(SymbolTable.Scope tableOfCurrentScope) {
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
 		return List.of(new LitInstruction(this.value));
     }
 

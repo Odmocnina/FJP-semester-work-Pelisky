@@ -47,8 +47,8 @@ public class FuncDeclNode extends ProcDeclNode {
     }
 
     @Override
-    public List<Instruction> generate(SymbolTable.Scope scope) {
-        ArrayList<Instruction> instr = new ArrayList<>();
+    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope scope) {
+        var instr = new ArrayList<Instruction<? extends Instruction.Par>>();
         instr.add(entryLabel);
         instr.add(new IntInstruction(3 ));
         instr.addAll(body.generate(procScope));
