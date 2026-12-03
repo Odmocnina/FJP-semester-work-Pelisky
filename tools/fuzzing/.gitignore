@@ -1,3 +1,4 @@
 uv.lock
 __pycache__
-generator
+generator/*
+!generator/PeliskySerializer.py

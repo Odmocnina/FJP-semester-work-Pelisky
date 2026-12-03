@@ -100,7 +100,7 @@ var genfuzinputstask = tasks.register<Exec>("generateFuzzInputs") {
 		"-n",
 		fuzzCount.get(),
 		"-s",
-		"grammarinator.runtime.simple_space_serializer",
+		"PeliskySerializer.pelisky_serializer",
 		"-o",
 		"${fuzzDir.get().asFile}/test_%d.txt"
 	)
