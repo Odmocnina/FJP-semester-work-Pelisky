@@ -6,7 +6,7 @@ package cz.zcu.codegen.instructions;
  * @author Michael Hladky, Victor Verner
  * @version 1.0
  ******************************************/
-public final class RetInstruction extends Instruction {
+public final class RetInstruction extends Instruction<NumeralPar> {
 
 	/**
 	 * Constructor of the RET instruction, takes no parameters because RET instruction is always RET 0 0

@@ -6,7 +6,7 @@ package cz.zcu.codegen.instructions;
  * @author Michael Hladky, Victor Verner
  * @version 1.0
  ******************************************/
-public final class StoreInstruction extends Instruction {
+public final class StoreInstruction extends Instruction<NumeralPar> {
 
 	/**
 	 * Constructor for the STO instruction, it can store on different level for scope (local, global) storing and on

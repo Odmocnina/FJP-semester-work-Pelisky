@@ -6,7 +6,7 @@ package cz.zcu.codegen.instructions;
  * @author Michael Hladky, Victor Verner
  * @version 1.0
  *******************************************/
-public abstract sealed class Instruction permits CalInstruction, CondJumpInstruction, IntInstruction, JumpInstruction,
+public abstract sealed class Instruction<T extends Instruction.Par> permits CalInstruction, CondJumpInstruction, IntInstruction, JumpInstruction,
 		LabelInstruction, LitInstruction, LodInstruction, OperationInstruction, RetInstruction, StoreInstruction,
 		WriteInstruction {
 
@@ -17,7 +17,7 @@ public abstract sealed class Instruction permits CalInstruction, CondJumpInstruc
 	private final int level;
 
 	/** parameter of the instruction **/
-	private final Par par;
+	protected final T par;
 
 	/***********************************************
 	 * Constructor for the instruction
@@ -26,7 +26,7 @@ public abstract sealed class Instruction permits CalInstruction, CondJumpInstruc
 	 * @param level level difference of the instruction and the var declaration being used
 	 * @param par parameter of the instruction
 	 ***********************************************/
-	public Instruction(String opcode, int level, Par par) {
+	public Instruction(String opcode, int level, T par) {
 		this.opcode = opcode;
 		this.level = level;
 		this.par = par;
@@ -46,7 +46,7 @@ public abstract sealed class Instruction permits CalInstruction, CondJumpInstruc
 	 *
 	 * @return parameter of the instruction
 	 **/
-	public Par getPar() {
+	public T getPar() {
 		return par;
 	}
 

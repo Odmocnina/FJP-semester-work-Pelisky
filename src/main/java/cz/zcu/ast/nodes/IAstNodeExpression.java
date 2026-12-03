@@ -11,4 +11,6 @@ public interface IAstNodeExpression extends IAstNode {
 	 * @return The type of the value of the expression.
 	 */
 	Symbol.VarType getExpressionResultType();
+
+	// TODO: add a getResult here for constant expressions
 }

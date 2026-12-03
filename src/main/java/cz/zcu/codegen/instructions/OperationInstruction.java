@@ -6,7 +6,7 @@ package cz.zcu.codegen.instructions;
  * @author Michael Hladky, Victor Verner
  * @version 1.0
  ******************************************/
-public final class OperationInstruction extends Instruction{
+public final class OperationInstruction extends Instruction<OperationPar>{
 
 	/**
 	 * Constructor for the OPR instruction, takes the enum OPS from class OperationPar and creates new instance of
