@@ -72,8 +72,8 @@ public class Main {
 				}
 				
 				Code {
-					if (=(2, 3)) then {
-					}
+					procedure2(1 ,2);
+					procedure1();
 				}""");
 
         // make a tokes from our input code

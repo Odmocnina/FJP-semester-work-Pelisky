@@ -70,15 +70,18 @@ public class CallNode implements IAstNodeExpression {
         }
 
         // check for correct number of parameters for the function
-        ProcDeclNode proc = (ProcDeclNode) symbol.value();
-        if (arguments.size() != proc.parameters.size()) {
-            throw new IncorrectNumberOfAruguments("'" + this.identifierName + "' expects " + proc.parameters.size()
-                    + " arguments, got " + arguments.size());
-        }
+        if (symbol.value() instanceof IAstNodeCallable callable) {
+            if (arguments.size() != callable.getParams().size()) {
+                throw new IncorrectNumberOfAruguments("'" + this.identifierName + "' expects " + callable.getParams().size()
+                        + " arguments, got " + arguments.size());
+            }
 
-        // check arguments from left to right
-        for (IAstNode arg : arguments) {
-            arg.analyze(scope);
+            // check arguments from left to right
+            for (IAstNode arg : arguments) {
+                arg.analyze(scope);
+            }
+        } else {
+            throw new RuntimeException("Node in call expression is not callable (this shouldn't happen)");
         }
     }
 
@@ -100,21 +103,25 @@ public class CallNode implements IAstNodeExpression {
         }
 
         Symbol symbol = SymbolTable.SYMBOL_TABLE.getSymbol(scope, this.identifierName);
-        ProcDeclNode proc = (ProcDeclNode) symbol.value();
-        int n = arguments.size();
+        if (symbol.value() instanceof IAstNodeCallable callable) {
+            int n = arguments.size();
 
-        // skip the space for the header (SB, DB, return address) of the new frame
-     //   instr.add(new IntInstruction(3));
-        // process parameters
-        for (IAstNode arg : arguments) {
-            instr.addAll(arg.generate(scope));
+            // skip the space for the header (SB, DB, return address) of the new frame
+            //   instr.add(new IntInstruction(3));
+            // process parameters
+            for (IAstNode arg : arguments) {
+                instr.addAll(arg.generate(scope));
+            }
+            // move the top of the stack back, the values stay there, CAL writes the header below them
+            //   instr.add(new IntInstruction(-(3 + n)));
+            instr.add(new CalInstruction(callable.getLabel()));
+            instr.add(new IntInstruction(-n)); // remove the parameters from the stack
+
+            return instr;
+
+        } else {
+            throw new RuntimeException("Node in call expression is not callable (this shouldn't happen)");
         }
-        // move the top of the stack back, the values stay there, CAL writes the header below them
-     //   instr.add(new IntInstruction(-(3 + n)));
-        instr.add(new CalInstruction(proc.entryLabel.getPar()));
-        instr.add(new IntInstruction(-n)); // remove the parameters from the stack
-
-        return instr;
     }
 
     @Override

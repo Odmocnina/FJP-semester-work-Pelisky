@@ -1,9 +1,6 @@
 package cz.zcu.ast.nodes;
 
-import cz.zcu.codegen.instructions.Instruction;
-import cz.zcu.codegen.instructions.IntInstruction;
-import cz.zcu.codegen.instructions.LabelInstruction;
-import cz.zcu.codegen.instructions.RetInstruction;
+import cz.zcu.codegen.instructions.*;
 import cz.zcu.exceptions.VariableRedeclaration;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
@@ -16,7 +13,7 @@ import java.util.List;
  * @author Michael Hladky, Victor Verner
  * @version 1.0
  ************************************************************/
-public class ProcDeclNode implements IAstNode {
+public class ProcDeclNode implements IAstNodeCallable {
 
     /** name of the procedure **/
     public String name;
@@ -100,7 +97,7 @@ public class ProcDeclNode implements IAstNode {
      **/
     @Override
     public List<Instruction> generate(SymbolTable.Scope scope) {
-        ArrayList<Instruction> instr = new ArrayList<Instruction>();
+        ArrayList<Instruction> instr = new ArrayList<>();
         instr.add(entryLabel);
         instr.add(new IntInstruction(3 )); // header of the method (SL - static link (adress of the top of the
         // stack used for the method), DL - dynamic link (top of the stack of the method that called this method),
@@ -108,5 +105,15 @@ public class ProcDeclNode implements IAstNode {
         instr.addAll(body.generate(procScope));
         instr.add(new RetInstruction());
         return instr;
+    }
+
+    @Override
+    public List<Parameter> getParams() {
+        return this.parameters;
+    }
+
+    @Override
+    public AddressPar getLabel() {
+        return this.entryLabel.getPar();
     }
 }
