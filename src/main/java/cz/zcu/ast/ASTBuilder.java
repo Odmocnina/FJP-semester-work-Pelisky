@@ -464,6 +464,32 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
         }
     }
 
+    /**
+     * Visits an array literal expression in the parse tree and constructs a corresponding ArrayLiteralNode in the
+     * abstract syntax tree (AST). Empty [] creates a node with no elements.
+     *
+     * @param ctx the context of the array literal expression in the parse tree
+     * @return an ArrayLiteralNode representing the array literal
+     **/
+    @Override
+    public IAstNode visitArrayLitExpr(CustomLangParser.ArrayLitExprContext ctx) {
+        List<IAstNodeExpression> elements = new ArrayList<>();
+
+        // [] has no argList, so the list just stays empty
+        if (ctx.argList() != null) {
+            for (CustomLangParser.ExprContext exprCtx : ctx.argList().expr()) {
+                var tmp = visit(exprCtx);
+                if (tmp instanceof IAstNodeExpression e) {
+                    elements.add(e);
+                } else {
+                    throw new RuntimeException("Element of array literal was not an expression (this shouldn't happen)");
+                }
+            }
+        }
+
+        return new ArrayLiteralNode(elements);
+    }
+
     private List<Parameter> buildParams(CustomLangParser.ParamListContext ctx) {
         List<Parameter> params = new ArrayList<>();
         if (ctx != null) {

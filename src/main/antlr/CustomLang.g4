@@ -135,6 +135,7 @@ argList
 
 type
     : INT_TYPE | BOOL_TYPE | REAL_TYPE
+    | ARRAY_TYPE
     ;
 
 // expressions
@@ -147,6 +148,7 @@ expr
     | REAL_LITERAL								#realLitExpr
     | STRING_LITERAL 							#strLitExpr
     | BOOL_LITERAL 								#boolLitExpr
+    | LBRACKET argList? RBRACKET				#arrayLitExpr	// array literal ([] that can have values inside)
     ;
 
 minusFollow
@@ -188,6 +190,8 @@ ARROW      : '->' ;
 INT_TYPE   : 'int';
 BOOL_TYPE  : 'bool';
 REAL_TYPE  : 'real';
+fragment TYPE       : INT_TYPE | BOOL_TYPE | REAL_TYPE ;
+ARRAY_TYPE : 'array-' TYPE '-' [1-9] [0-9]* ;
 
 // values of the types
 BOOL_LITERAL   : 'true' | 'false' ;
@@ -224,6 +228,8 @@ LPAREN : '(' ;
 RPAREN : ')' ;
 LBRACE : '{' ;
 RBRACE : '}' ;
+LBRACKET : '[' ;
+RBRACKET : ']' ;
 SEMI   : ';' ;
 COLON  : ':' ;
 COMMA  : ',' ;

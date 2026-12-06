@@ -62,23 +62,8 @@ public class Main {
 			input = CharStreams.fromString("""
 					Program HelloWorld;
 					
-					Const {
-					                int c := 1;
-					            }
-					Procedures {
-					
-					    procedure1() {
-					                    WriteLn(67);
-					                }
-					
-					    procedure2(par1: int, par2: int) {
-					                    var int t := +(par1, par2);
-					                }
-					}
-					
 					Code {
-						procedure2(1 ,2);
-						procedure1();
+						var array-int-5 a := [];
 					}""");
 		}
 
