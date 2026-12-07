@@ -1,18 +1,16 @@
 Program HelloWorld;
 
 Const {
-    int c := 1;
 }
 
 Procedures {
 }
 
 Functions {
-	add(x: int, y: int): int {
-		return +(x,y);
-	}
 }
 
 Code {
-	WriteLn(add(24, 24));
+	var array-int-5 a := [];
+	var int b := 3;
+	var int c := 3;
 }

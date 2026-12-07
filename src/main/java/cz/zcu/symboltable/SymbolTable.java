@@ -1,5 +1,7 @@
 package cz.zcu.symboltable;
 
+import cz.zcu.ast.nodes.IntegerNode;
+
 import java.util.*;
 
 /*******************************************************
@@ -291,6 +293,12 @@ public class SymbolTable {
 						// number_of_params)
 						if (s.stype() == Symbol.SymbolType.VARIABLE  && s.address() >= 0) {
 							count++;
+						} else if (s.stype() == Symbol.SymbolType.ARRAY) {
+							if (s.value() instanceof IntegerNode i) {
+								count += i.value;
+							} else {
+								throw new RuntimeException("Value of array symbol was not a literal size");
+							}
 						}
 					}
 				}

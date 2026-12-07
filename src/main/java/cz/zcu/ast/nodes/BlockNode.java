@@ -58,7 +58,23 @@ public class BlockNode implements IAstNode {
     public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
         // Block itself does nothing, commands in it may do something
         var instr = new ArrayList<Instruction<? extends  Instruction.Par>>();
-        var nodecls = statements.stream().filter(node -> (node instanceof VarDeclNode)).count();
+        var nodecls = statements.stream().filter(node -> (node instanceof VarDeclNode)).mapToInt(node -> {
+			VarDeclNode n = (VarDeclNode) node;
+	        if (n.type.startsWith("array")) {
+                var arrsym = SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(myscope, n.name);
+                if (arrsym == null) {
+                    throw new RuntimeException("Array in block did not have matchig declaration");
+                } else {
+                    if (arrsym.value() instanceof IntegerNode i) {
+                        return i.value; // size taken up by array
+                    } else {
+                        throw new RuntimeException("Array symbol table entry had incorrect size Node");
+                    }
+                }
+            } else {
+                return 1;
+            }
+        }).sum();
         instr.add(new IntInstruction(nodecls));
         for (IAstNode statement : statements) {
             instr.addAll(statement.generate(myscope));

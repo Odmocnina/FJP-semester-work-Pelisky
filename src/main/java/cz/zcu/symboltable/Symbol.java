@@ -10,8 +10,8 @@ import cz.zcu.ast.nodes.IAstNode;
  * @param stype      Type of the symbol's value - {@link  VarType}
  * @param address    Address within the given level (remember to add a 3 when calculating to account for call frame)
  * @param vtype      Type of symbol itself - {@link SymbolType}
- * @param value instance of IAstNode with the value, used for constants, so that we don't have to save constants to
- *              addresses
+ * @param value 	 Instance of IAstNode with the value, used for constants, so that we don't have to save constants to
+ *              	 addresses. Also (mis)used to save the size of arrays.
  *
  * @author Michael Hladky, Viktor Verner
  * @version 1.0
@@ -48,7 +48,7 @@ public record Symbol(int level, String identifier, SymbolType stype, int address
 	 * Describes the kind of symbols this entry refers to - function, variable etc.
 	 */
 	public enum SymbolType {
-		VARIABLE, FUNCTION, PROCEDURES, CONSTANT
+		VARIABLE, FUNCTION, PROCEDURES, CONSTANT, ARRAY
 	}
 
 	/**

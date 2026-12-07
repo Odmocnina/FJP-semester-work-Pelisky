@@ -54,10 +54,15 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
         String type = ctx.type().getText();
         String name = ctx.ID().getText();
 
-        IAstNode expression = null;
+        IAstNodeExpression expression = null;
 
         if (ctx.expr() != null) {
-            expression = visit(ctx.expr());
+            var tmp = visit(ctx.expr());
+            if (tmp instanceof IAstNodeExpression e) {
+                expression = e;
+            } else {
+                throw new RuntimeException("Variable initializer was not an expression (this shouldn't happen)");
+            }
         }
 
         return new VarDeclNode(type, name, expression);

@@ -1,9 +1,12 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
+import cz.zcu.exceptions.NotImplemented;
+import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /********************************************
@@ -38,15 +41,24 @@ public class ArrayLiteralNode implements IAstNodeExpression {
     }
 
     /**
-     * Not implemented yet.
+     * Returns the number of initializer elements in the literal.
+     *
+     * @return Number of elements in the literal
+     */
+    public int getSize() {
+        return elements.size();
+    }
+    /**
+     * Checks that all elements are of the same type
      *
      * @param tableOfCurrentScope the current scope for analysis
-     * @throws Exception always, arrays are not analyzed yet
+     * @throws TypeMismatch When the array would be heterogenous
      **/
     @Override
-    public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
-        // TODO: check element types against the array type and the element count against the array length
-        throw new UnsupportedOperationException("Array literals are not analyzed yet");
+    public void analyze(SymbolTable.Scope tableOfCurrentScope) throws TypeMismatch {
+        if ((elements.size() > 1) && (elements.stream().map(IAstNodeExpression::getExpressionResultType).distinct().count() > 1)) {
+            throw new TypeMismatch(elements.getFirst().getExpressionResultType().name(), elements.get(1).getExpressionResultType().name());
+        }
     }
 
     /**
@@ -57,18 +69,29 @@ public class ArrayLiteralNode implements IAstNodeExpression {
      **/
     @Override
     public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
-        // TODO: generate code storing the elements into the array memory
-        throw new UnsupportedOperationException("Array literals are not generated yet");
+        var ints = new ArrayList<Instruction<? extends Instruction.Par>>();
+        for (IAstNodeExpression element : elements) {
+//            if (!SemanticHelper.isCompileTimeConstant(element)) {
+            if (element instanceof IntegerNode || element instanceof RealNode || element instanceof BooleanNode) {
+                var tmp = element.generate(tableOfCurrentScope);
+                if (tmp.size() != 1) {
+                    throw new RuntimeException("Literal nodes produced more than one instruction (this shouldn't happen)");
+                }
+                ints.add(tmp.getFirst());
+            } else {
+                throw new NotImplemented("Only literal types are currently supported in array initializers");
+            }
+        }
+        return ints;
     }
 
     /**
-     * Not implemented yet.
+     * Returns the type of the array's contents.
      *
-     * @return never returns, arrays have no result type yet
+     * @return {@code Symbol.VarType.ARRAY}
      **/
     @Override
     public Symbol.VarType getExpressionResultType() {
-        // TODO: return the array type once Symbol.VarType supports arrays
-        throw new UnsupportedOperationException("Array literals have no result type yet");
+        return isEmpty() ? Symbol.VarType.VOID : elements.getFirst().getExpressionResultType();
     }
 }

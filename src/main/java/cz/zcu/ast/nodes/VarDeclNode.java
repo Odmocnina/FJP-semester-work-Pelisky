@@ -2,9 +2,7 @@ package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.StoreInstruction;
-import cz.zcu.exceptions.UnknownType;
-import cz.zcu.exceptions.TakenIdentifier;
-import cz.zcu.exceptions.VariableRedeclaration;
+import cz.zcu.exceptions.*;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
@@ -27,7 +25,7 @@ public class VarDeclNode implements IAstNode {
     public String name;
 
     /** assigment of the variable, can be null **/
-    public IAstNode expression;
+    public IAstNodeExpression expression;
 
     /** address within the local block */
     public Integer address = null;
@@ -39,7 +37,7 @@ public class VarDeclNode implements IAstNode {
      * @param name name of the variable
      * @param expression assigment of the variable, can be null
      **/
-    public VarDeclNode(String type, String name, IAstNode expression) {
+    public VarDeclNode(String type, String name, IAstNodeExpression expression) {
         this.type = type;
         this.name = name;
         this.expression = expression;
@@ -75,7 +73,25 @@ public class VarDeclNode implements IAstNode {
         }
         // +3 since the first three spots are always reserved
         try {
-            SymbolTable.SYMBOL_TABLE.putSymbol(tableOfCurrentScope, new Symbol(this.name, Symbol.SymbolType.VARIABLE, Symbol.VarType.valueOf(this.type.toUpperCase()), tableOfCurrentScope.getLocalVariableCount()+3));
+            if (this.type.startsWith("array")) {
+                if (this.expression instanceof ArrayLiteralNode arr) {
+                    var parts = this.type.split("-");
+                    if (parts.length != 3) {
+                        throw new RuntimeException(String.format("Invalid array type '%s', this shouldn't happen", this.type));
+                    }
+                    var expsize = Integer.parseInt(parts[2]);
+                    if ((arr.getSize() != 0) && (arr.getSize() != expsize)) {
+                        throw new IncorrectNumberOfAruguments(this.name);
+                    }
+                    SymbolTable.SYMBOL_TABLE.putSymbol(tableOfCurrentScope,
+                            new Symbol(this.name, Symbol.SymbolType.ARRAY, Symbol.VarType.valueOf(parts[1].toUpperCase()), tableOfCurrentScope.getLocalVariableCount() + 3,
+                                    new IntegerNode(expsize)));
+                } else {
+                    throw new InvalidInitializerException("Arrays can only be initialized with array literals");
+                }
+            } else {
+                SymbolTable.SYMBOL_TABLE.putSymbol(tableOfCurrentScope, new Symbol(this.name, Symbol.SymbolType.VARIABLE, Symbol.VarType.valueOf(this.type.toUpperCase()), tableOfCurrentScope.getLocalVariableCount() + 3));
+            }
         } catch (IllegalArgumentException e) {
             throw new UnknownType(this.name, this.type);
         }
@@ -92,10 +108,16 @@ public class VarDeclNode implements IAstNode {
         if (this.expression == null) {
             return List.of();
         }
+        if (this.type.startsWith("array")) {
+            // TODO: actually initialize the array
+            return List.of();
+        } else {
+
         // this is for situation when the node being assigned returns unchangeable list
         var instructs = new ArrayList<>(this.expression.generate(tableOfCurrentScope));
         // variables are always local
         instructs.add(new StoreInstruction(0, SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(tableOfCurrentScope, this.name).address()));
         return instructs;
+        }
     }
 }

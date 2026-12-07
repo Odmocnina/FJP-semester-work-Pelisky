@@ -51,7 +51,7 @@ public class CodeGenerator {
 
         logger.info("The symbol table looks like this: {}", SymbolTable.SYMBOL_TABLE);
 
-		var allInst = new ArrayList<Instruction>();
+		var allInst = new ArrayList<Instruction<? extends Instruction.Par>>();
 		allInst.add(new IntInstruction(3));
 		allInst.addAll(root.generate(SymbolTable.GLOBAL_SCOPE));   // process all code not just the code block
 		// main return
@@ -70,7 +70,7 @@ public class CodeGenerator {
 	 * @param ins instance of the instruction
 	 * @return instruction in string
 	 **/
-	public String emitInstruction(Instruction ins) {
+	public String emitInstruction(Instruction<? extends Instruction.Par> ins) {
 		return switch (ins) {
 			case LabelInstruction l -> String.format("%s\n", l.getPar().getString());
 			default -> String.format("%s %d %s\n", ins.getOpcode(), ins.getLevel(), ins.getPar().getString());
