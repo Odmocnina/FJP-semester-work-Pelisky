@@ -285,29 +285,37 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
         // get the name of the identifier (function or variable)
         String identifierName = ctx.ID().getText();
 
-        // determine if it's a function call or variable usage based on the presence of ()
-        if (ctx.LPAREN() == null) {
-            // no () it's a variable
-            return new IdentificationNode(identifierName);
-        }
+        if (ctx.callExprTail() != null) {
+            var exprtail = ctx.callExprTail();
+            // determine if it's a function call or variable usage based on the presence of ()
+            if (exprtail.LPAREN() == null) {
+                // no () it's a variable
+                return new IdentificationNode(identifierName);
+            }
 
-        // if there are () it's a function call, we need to process the arguments
-        List<IAstNodeExpression> arguments = new ArrayList<>();
+            // if there are () it's a function call, we need to process the arguments
+            List<IAstNodeExpression> arguments = new ArrayList<>();
 
-        // check if there are any arguments, go over all parameters separated by ,
-        // and process them
-        if (ctx.argList() != null) {
-            for (CustomLangParser.ExprContext exprCtx : ctx.argList().expr()) {
-                var tmp = visit(exprCtx);
-                if (tmp instanceof IAstNodeExpression e) {
-                    arguments.add(e);
-                } else {
-                    throw new RuntimeException("Argument to callable expression was not an expression (this shouldn't happen)");
+            // check if there are any arguments, go over all parameters separated by ,
+            // and process them
+            if (exprtail.argList() != null) {
+                for (CustomLangParser.ExprContext exprCtx : exprtail.argList().expr()) {
+                    var tmp = visit(exprCtx);
+                    if (tmp instanceof IAstNodeExpression e) {
+                        arguments.add(e);
+                    } else {
+                        throw new RuntimeException("Argument to callable expression was not an expression (this shouldn't happen)");
+                    }
                 }
             }
+            return new CallNode(identifierName, arguments);
+        } else { // must be an array deref
+            if (visit(ctx.arrayExprTail().expr()) instanceof IAstNodeExpression c) {
+                return new ArrayUseNode(identifierName, c);
+            } else {
+                throw new RuntimeException("Argument to array dereference was not an expression (this shouldn't happen)");
+            }
         }
-
-        return new CallNode(identifierName, arguments);
     }
 
     /**

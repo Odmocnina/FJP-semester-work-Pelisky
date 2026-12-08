@@ -142,14 +142,20 @@ type
 expr
     : prefixOp LPAREN argList RPAREN            #prefixExpr			// Binary op +(2, 2) or <(a, b)
     | NEGATION LPAREN expr RPAREN				#negationExpr		// negation
-    | ID ( LPAREN argList? RPAREN )?   			#callExpr			// call of function or a variable: myFunc(1, 2), its united so that it doesnt do collisions
+    | ID ( callExprTail | arrayExprTail )  		#callExpr			// call of function or a variable: myFunc(1, 2), its united so that it doesnt do collisions
     | MINUS  minusFollow						#minusFollowExpr	// either unary minus or a minus expression
     | INT_LITERAL								#intLitExpr			// numbers, text, booleans
     | REAL_LITERAL								#realLitExpr
     | STRING_LITERAL 							#strLitExpr
     | BOOL_LITERAL 								#boolLitExpr
-    | LBRACKET argList? RBRACKET				#arrayLitExpr	// array literal ([] that can have values inside)
+    | LBRACKET argList? RBRACKET				#arrayLitExpr		// array literal ([] that can have values inside)
     ;
+
+callExprTail
+	: ( LPAREN argList? RPAREN )? ;
+
+arrayExprTail
+	: LBRACKET expr RBRACKET;
 
 minusFollow
     : expr                                		#unaryMinusExpr

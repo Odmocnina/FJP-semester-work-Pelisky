@@ -11,6 +11,6 @@ Functions {
 
 Code {
 	var array-int-5 a := [2, 6, 1, 2 ,3];
-	var int b := 3;
-	var int c := 3;
+	WriteLn(a[0]);
+	WriteLn(a[4]);
 }
