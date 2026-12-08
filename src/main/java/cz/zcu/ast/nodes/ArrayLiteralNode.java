@@ -56,8 +56,12 @@ public class ArrayLiteralNode implements IAstNodeExpression {
      **/
     @Override
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws TypeMismatch {
-        if ((elements.size() > 1) && (elements.stream().map(IAstNodeExpression::getExpressionResultType).distinct().count() > 1)) {
-            throw new TypeMismatch(elements.getFirst().getExpressionResultType().name(), elements.get(1).getExpressionResultType().name());
+        // TODO: extract into helper
+        if ((elements.size() > 1)) {
+            var values = elements.stream().map(IAstNodeExpression::getExpressionResultType).distinct().toList();
+            if (values.size() > 1) {
+                throw new TypeMismatch(values.getFirst().name(), values.getLast().name());
+            }
         }
     }
 

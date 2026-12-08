@@ -83,6 +83,10 @@ public class VarDeclNode implements IAstNode {
                     if ((arr.getSize() != 0) && (arr.getSize() != expsize)) {
                         throw new IncorrectNumberOfAruguments(this.name);
                     }
+                    var exptype = Symbol.VarType.valueOf(parts[1].toUpperCase());
+                    if (exptype != arr.getExpressionResultType()) {
+                        throw new TypeMismatch(exptype.name(), arr.getExpressionResultType().name());
+                    }
                     SymbolTable.SYMBOL_TABLE.putSymbol(tableOfCurrentScope,
                             new Symbol(this.name, Symbol.SymbolType.ARRAY, Symbol.VarType.valueOf(parts[1].toUpperCase()), tableOfCurrentScope.getLocalVariableCount() + 3,
                                     new IntegerNode(expsize)));
@@ -108,16 +112,29 @@ public class VarDeclNode implements IAstNode {
         if (this.expression == null) {
             return List.of();
         }
-        if (this.type.startsWith("array")) {
-            // TODO: actually initialize the array
-            return List.of();
-        } else {
-
         // this is for situation when the node being assigned returns unchangeable list
         var instructs = new ArrayList<>(this.expression.generate(tableOfCurrentScope));
-        // variables are always local
-        instructs.add(new StoreInstruction(0, SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(tableOfCurrentScope, this.name).address()));
-        return instructs;
+
+        if (this.type.startsWith("array")) {
+            if (this.expression instanceof ArrayLiteralNode arr) {
+                if (arr.getSize() != 0) {
+                    // go from the back to preserve the order
+                    var mysym = SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(tableOfCurrentScope, this.name);
+                    for (int i = arr.getSize()-1; i >= 0; i--) {
+                        instructs.add(new StoreInstruction(0, mysym.address() + i));
+                    }
+                } else {
+                    return instructs;
+                }
+            } else {
+                // redundant with the analysis above, but makes javac happier and we need to cast anyway
+                throw new InvalidInitializerException("Arrays can only be initialized with array literals");
+            }
+        } else {
+            // variables are always local
+            instructs.add(new StoreInstruction(0, SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(tableOfCurrentScope, this.name).address()));
         }
+        return instructs;
+
     }
 }
