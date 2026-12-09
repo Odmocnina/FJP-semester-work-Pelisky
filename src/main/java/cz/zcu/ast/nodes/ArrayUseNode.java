@@ -1,6 +1,7 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
+import cz.zcu.codegen.instructions.LitInstruction;
 import cz.zcu.codegen.instructions.LodInstruction;
 import cz.zcu.exceptions.IncorrectOperatorException;
 import cz.zcu.exceptions.NotImplemented;
@@ -18,10 +19,14 @@ import java.util.List;
  * @version 1.0
  **/
 public class ArrayUseNode implements IAstNodeExpression {
-	/** Expression used to index into the array */
+	/**
+	 * Expression used to index into the array
+	 */
 	private IAstNodeExpression offset;
 
-	/** Name of the array being referenced */
+	/**
+	 * Name of the array being referenced
+	 */
 	private String name;
 
 	public ArrayUseNode(String name, IAstNodeExpression offset) {
@@ -31,8 +36,9 @@ public class ArrayUseNode implements IAstNodeExpression {
 
 	@Override
 	public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
+		offset.analyze(tableOfCurrentScope);
 		if (this.offset.getExpressionResultType() != Symbol.VarType.INT) {
-			throw new TypeMismatch(Symbol.VarType.INT.name(),  this.offset.getExpressionResultType().name());
+			throw new TypeMismatch(Symbol.VarType.INT.name(), this.offset.getExpressionResultType().name());
 		}
 		// TODO: check bounds if possible
 	}
@@ -40,11 +46,20 @@ public class ArrayUseNode implements IAstNodeExpression {
 	@Override
 	public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
 		Symbol s = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name);
-		if (s.stype() != Symbol.SymbolType.ARRAY) { // TODO: for strings as well
+		if (s.stype() != Symbol.SymbolType.ARRAY && s.vtype() != Symbol.VarType.STR) {
 			throw new IncorrectOperatorException("Array subscripts can only be used for array variables (for now)");
 		}
 		if (this.offset instanceof IntegerNode i) {
-			return List.of(new LodInstruction(s.address()+i.value));
+			if (s.stype() == Symbol.SymbolType.ARRAY) {
+				return List.of(new LodInstruction(s.address() + i.value));
+			} else { // string
+				if (s.value() instanceof StringNode string) {
+					var retchar = (IntegerNode) string.getElements().get(i.value);
+					return List.of(new LitInstruction(retchar.value));
+				} else {
+					throw new RuntimeException("The value of a string constants was not a StringNode (this shouldn't happen)");
+				}
+			}
 		} else {
 			throw new NotImplemented("Array dereferences with non-literals");
 		}

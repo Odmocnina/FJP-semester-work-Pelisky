@@ -135,7 +135,7 @@ argList
 
 type
     : INT_TYPE | BOOL_TYPE | REAL_TYPE
-    | ARRAY_TYPE
+    | ARRAY_TYPE | STRING_TYPE
     ;
 
 // expressions
@@ -195,6 +195,7 @@ ARROW      : '->' ;
 INT_TYPE   : 'int';
 BOOL_TYPE  : 'bool';
 REAL_TYPE  : 'real';
+STRING_TYPE: 'str';
 fragment TYPE       : INT_TYPE | BOOL_TYPE | REAL_TYPE ;
 ARRAY_TYPE : 'array-' TYPE '-' [1-9] [0-9]* ;
 

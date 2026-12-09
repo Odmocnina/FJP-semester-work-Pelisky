@@ -45,6 +45,7 @@ public class ArrayAssignNode extends AssignNode {
 	@Override
 	public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
 		super.analyze(tableOfCurrentScope);
+		this.offset.analyze(tableOfCurrentScope);
 
 		Symbol symbol = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.identifierName);
 		// symbol cannot be null due to parent check

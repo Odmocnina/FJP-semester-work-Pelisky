@@ -93,6 +93,8 @@ public class VarDeclNode implements IAstNode {
                 } else {
                     throw new InvalidInitializerException("Arrays can only be initialized with array literals");
                 }
+            } else if (this.type.startsWith("str")) {
+                throw new StringVariableException();
             } else {
                 SymbolTable.SYMBOL_TABLE.putSymbol(tableOfCurrentScope, new Symbol(this.name, Symbol.SymbolType.VARIABLE, Symbol.VarType.valueOf(this.type.toUpperCase()), tableOfCurrentScope.getLocalVariableCount() + 3));
             }

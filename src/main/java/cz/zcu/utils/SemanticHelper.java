@@ -30,7 +30,7 @@ public class SemanticHelper {
      * @return if the expression is fine true, else false
      **/
     public static boolean isCompileTimeConstant(IAstNode node) {
-        if (node instanceof IntegerNode || node instanceof RealNode || node instanceof BooleanNode) {
+        if (node instanceof IntegerNode || node instanceof RealNode || node instanceof BooleanNode || node instanceof StringNode) {
             return true;
         }
         if (node instanceof UnaryMinusNode u) {

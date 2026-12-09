@@ -56,6 +56,6 @@ public record Symbol(int level, String identifier, SymbolType stype, int address
 	 * Type of variables/constants and return vtype of functions
 	 */
 	public enum VarType {
-		VOID, INT, REAL, BOOL
+		VOID, INT, REAL, BOOL, STR
 	}
 }
