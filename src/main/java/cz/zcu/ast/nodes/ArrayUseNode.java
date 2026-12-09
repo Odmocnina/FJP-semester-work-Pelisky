@@ -1,14 +1,14 @@
 package cz.zcu.ast.nodes;
 
-import cz.zcu.codegen.instructions.Instruction;
-import cz.zcu.codegen.instructions.LitInstruction;
-import cz.zcu.codegen.instructions.LodInstruction;
+import cz.zcu.codegen.instructions.*;
 import cz.zcu.exceptions.IncorrectOperatorException;
 import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
+import cz.zcu.utils.SemanticHelper;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -61,7 +61,22 @@ public class ArrayUseNode implements IAstNodeExpression {
 				}
 			}
 		} else {
-			throw new NotImplemented("Array dereferences with non-literals");
+			var instr = new ArrayList<Instruction<? extends Instruction.Par>>();
+			if (s.stype() == Symbol.SymbolType.ARRAY) {
+				instr.add(new LitInstruction(0)); // level for DLOD
+				instr.add(new LitInstruction(s.address()));
+				instr.addAll(this.offset.generate(tableOfCurrentScope));
+				instr.add(new OperationInstruction(OperationPar.OPS.ADD)); // final address for DLOD
+				instr.add(new DLodInstruction());
+				return instr;
+			} else { // string
+				if (!SemanticHelper.isCompileTimeConstant(offset)) {
+					throw new NotImplemented("String dereferences with non-compile-time-constants");
+				} else {
+					// actually TODO
+					throw new NotImplemented("String dereferences with compile-time-constants");
+				}
+			}
 		}
 	}
 

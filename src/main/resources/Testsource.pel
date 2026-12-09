@@ -1,7 +1,6 @@
 Program HelloWorld;
 
 Const {
-	str a := "Hello World!";
 }
 
 Procedures {
@@ -11,5 +10,7 @@ Functions {
 }
 
 Code {
-	WriteLn(a[6]);
+	var array-int-2 a := [1, 2];
+	var int b := 1;
+	WriteLn(a[b]);
 }
