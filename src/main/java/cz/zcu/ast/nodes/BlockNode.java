@@ -1,5 +1,7 @@
 package cz.zcu.ast.nodes;
 
+// this is for the tmp variables used in WriteLn
+import cz.zcu.codegen.buildInMethods.WriteLnGenerator;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.IntInstruction;
 import cz.zcu.symboltable.SymbolTable;
@@ -19,7 +21,31 @@ public class BlockNode implements IAstNode {
 
     /** List of commands that are in the block **/
     public List<IAstNode> statements = new ArrayList<>();
+
+    /** the scope of the block, used for semantic analysis **/
     private SymbolTable.Scope myscope = null;
+
+    /** depth of nested blocks during code generation, 0 = outermost block of a frame (program/procedure body)
+        this is because the block itself doesn't know if its is a method, if, or cycle block, but the right to reserve
+        space for temporary variables use for WriteLn is only of the most up block **/
+    private static int generateDepth = 0;
+
+    /** address of the slots for built-in temporaries reserved by the outermost block of the current frame **/
+    private static int frameTempAddress = -1;
+
+    /**
+     * Returns the address from which the outermost block of the current frame reserved, used by the WriteLn
+     * method to know where it can store its temporary values.
+     * {@link WriteLnGenerator#TEMP_VARS_COUNT} slots for temporaries of built-in functions.
+     *
+     * @return first reserved address
+     **/
+    public static int getFrameTempAddress() {
+        if (frameTempAddress < 0) {
+            throw new IllegalStateException("No temporary space reserved (built-in call outside of a block?)");
+        }
+        return frameTempAddress;
+    }
 
     /**
      * Function for checking the semantic of the block of code, checks the semantic of all commands in it
@@ -59,8 +85,8 @@ public class BlockNode implements IAstNode {
         // Block itself does nothing, commands in it may do something
         var instr = new ArrayList<Instruction<? extends  Instruction.Par>>();
         var nodecls = statements.stream().filter(node -> (node instanceof VarDeclNode)).mapToInt(node -> {
-			VarDeclNode n = (VarDeclNode) node;
-	        if (n.type.startsWith("array")) {
+            VarDeclNode n = (VarDeclNode) node;
+            if (n.type.startsWith("array")) {
                 var arrsym = SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(myscope, n.name);
                 if (arrsym == null) {
                     throw new RuntimeException("Array in block did not have matchig declaration");
@@ -75,11 +101,38 @@ public class BlockNode implements IAstNode {
                 return 1;
             }
         }).sum();
-        instr.add(new IntInstruction(nodecls));
-        for (IAstNode statement : statements) {
-            instr.addAll(statement.generate(myscope));
+
+        // this entire thing is to handle the WriteLn built-in function, which needs to reserve some temporary space on
+        // the stack for its operation
+
+        // check if we are in the outermost block of a frame (program/procedure body)
+        boolean frameRoot = generateDepth == 0;
+        // if we are, then we need to reserve space for WriteLn temporaries, otherwise not
+        // if the block isn't of the writeln instruction, then the INT is still +2 bigger but that hopefully shouldn't
+        // be a problem
+        int temps = frameRoot ? WriteLnGenerator.TEMP_VARS_COUNT : 0;
+        int allocated = nodecls + temps;
+        int savedTempAddress = frameTempAddress;
+        if (frameRoot) {
+            frameTempAddress = 3 + nodecls; // first free address after SB, DB, PC and declared variables
         }
-        instr.add(new IntInstruction(-nodecls));
+
+        // allocate the nodecls and the WriteLn temporaries if we are in the outermost block of a frame
+        instr.add(new IntInstruction(allocated));
+
+        // generate the instructions of the block and decrement the depth of the block, so that the next block knows if
+        // it is the outermost or not
+        generateDepth++;
+        try {
+            for (IAstNode statement : statements) {
+                instr.addAll(statement.generate(myscope));
+            }
+        } finally {
+            generateDepth--;
+            frameTempAddress = savedTempAddress;
+        }
+
+        instr.add(new IntInstruction(-allocated));
         return instr;
     }
 }

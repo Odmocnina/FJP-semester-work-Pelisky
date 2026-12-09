@@ -1,12 +1,28 @@
 package cz.zcu.codegen.instructions;
 
-/**
- * Pseudo-instruction that creates a label at a given point in the code.
- * Do not count on the labelname being preserved, see {@code addLabel} in {@link Label}
- */
+/******************************************
+ * Class for representing label instruction
+ *
+ * @author Michael Hladky, Victor Verner
+ * @version 1.0
+ ******************************************/
 public final class LabelInstruction extends Instruction<AddressPar> {
 
+	/**
+	 * Constructor for the label instruction
+	 *
+	 * @param labelname name of the label
+	 **/
 	public LabelInstruction(String labelname) {
 		super("", 0, new AddressPar(Label.addLabel(labelname)));
+	}
+
+	/**
+	 * Constructor for the label instruction
+	 *
+	 * @param label label to be used
+	 **/
+	public LabelInstruction(Label label) {
+		super("", 0, new AddressPar(label));
 	}
 }

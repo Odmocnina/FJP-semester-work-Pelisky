@@ -1,5 +1,6 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.codegen.buildInMethods.WriteLnGenerator;
 import cz.zcu.codegen.instructions.*;
 import cz.zcu.exceptions.IncorrectNumberOfAruguments;
 import cz.zcu.exceptions.TypeMismatch;
@@ -104,9 +105,9 @@ public class CallNode implements IAstNodeExpression {
         ArrayList<Instruction<? extends Instruction.Par>> instr = new ArrayList<>();
         // in case of build in functions - WriteLn, ReadLn
         if (SemanticHelper.isBuiltIn(this.identifierName)) {
-            instr.addAll(arguments.getFirst().generate(scope));
-            // TO-DO here give branch for read
-            instr.add(new WriteInstruction());
+            // to do - give a branch for read
+            instr.addAll(WriteLnGenerator.generateWriteLn(arguments.getFirst(), scope,
+                    BlockNode.getFrameTempAddress()));
             return instr;
         }
 

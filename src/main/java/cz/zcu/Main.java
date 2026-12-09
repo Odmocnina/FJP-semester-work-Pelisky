@@ -62,8 +62,17 @@ public class Main {
 			input = CharStreams.fromString("""
 					Program HelloWorld;
 					
+					Functions {
+					    add(a: int, b: int): int {
+                            var int result := +(a, b);
+                            return result;
+                        }
+					}
+					
 					Code {
-						var array-int-5 a := [];
+						var int a := 5;
+                        var int b := 10;
+                        var int c := add(a, b);
 					}""");
 		}
 
