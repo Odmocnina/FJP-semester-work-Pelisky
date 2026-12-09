@@ -74,12 +74,12 @@ public class VarDeclNode implements IAstNode {
         // +3 since the first three spots are always reserved
         try {
             if (this.type.startsWith("array")) {
-                if (this.expression instanceof ArrayLiteralNode arr) {
                     var parts = this.type.split("-");
                     if (parts.length != 3) {
                         throw new RuntimeException(String.format("Invalid array type '%s', this shouldn't happen", this.type));
                     }
                     var expsize = Integer.parseInt(parts[2]);
+                if (this.expression instanceof IAstNodeArrayLit arr) {
                     if ((arr.getSize() != 0) && (arr.getSize() != expsize)) {
                         throw new IncorrectNumberOfAruguments(this.name);
                     }
@@ -91,7 +91,7 @@ public class VarDeclNode implements IAstNode {
                             new Symbol(this.name, Symbol.SymbolType.ARRAY, Symbol.VarType.valueOf(parts[1].toUpperCase()), tableOfCurrentScope.getLocalVariableCount() + 3,
                                     new IntegerNode(expsize)));
                 } else {
-                    throw new InvalidInitializerException("Arrays can only be initialized with array literals");
+                    throw new InvalidInitializerException("Arrays can only be initialized with array or string literals");
                 }
             } else if (this.type.startsWith("str")) {
                 throw new StringVariableException();
@@ -118,7 +118,7 @@ public class VarDeclNode implements IAstNode {
         var instructs = new ArrayList<>(this.expression.generate(tableOfCurrentScope));
 
         if (this.type.startsWith("array")) {
-            if (this.expression instanceof ArrayLiteralNode arr) {
+            if (this.expression instanceof IAstNodeArrayLit arr) {
                 if (arr.getSize() != 0) {
                     // go from the back to preserve the order
                     var mysym = SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(tableOfCurrentScope, this.name);

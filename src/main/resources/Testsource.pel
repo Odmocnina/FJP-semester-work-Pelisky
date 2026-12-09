@@ -10,7 +10,7 @@ Functions {
 }
 
 Code {
-	var array-int-2 a := [1, 2];
+	var array-int-2 a := "AS";
 	var int b := 1;
 	WriteLn(a[b]);
 }
