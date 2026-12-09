@@ -71,7 +71,7 @@ public class ArrayUseNode implements IAstNodeExpression {
 				return instr;
 			} else { // string
 				if (!SemanticHelper.isCompileTimeConstant(offset)) {
-					throw new NotImplemented("String dereferences with non-compile-time-constants");
+					throw new NotImplemented("String dereferences with non-compile-time-constants (copy the string to an array)");
 				} else {
 					// actually TODO
 					throw new NotImplemented("String dereferences with compile-time-constants");

@@ -74,11 +74,29 @@ public class VarDeclNode implements IAstNode {
         // +3 since the first three spots are always reserved
         try {
             if (this.type.startsWith("array")) {
-                    var parts = this.type.split("-");
-                    if (parts.length != 3) {
-                        throw new RuntimeException(String.format("Invalid array type '%s', this shouldn't happen", this.type));
+                var parts = this.type.split("-");
+                if (parts.length != 3) {
+                    throw new RuntimeException(String.format("Invalid array type '%s', this shouldn't happen", this.type));
+                }
+                var expsize = Integer.parseInt(parts[2]);
+                // find out if the initializer is a string constant and use that for creating the symbol entry instead of the variable
+                if (this.expression instanceof IdentificationNode id) {
+                    var sym = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, id.name);
+                    if (sym != null) {
+                        if (sym.stype() == Symbol.SymbolType.CONSTANT && sym.vtype() == Symbol.VarType.STR) {
+                            if (sym.value() instanceof IAstNodeArrayLit a) {
+                                this.expression = a;
+                            } else {
+                                throw new RuntimeException("The value of a constant string symbol was not a string (this shouldn't happen)");
+                            }
+                        } else {
+                            throw new InvalidInitializerException("Arrays can only be initialized with array or string literals");
+                        }
+                    } else {
+                        throw new UnknownSymbol(id.name);
                     }
-                    var expsize = Integer.parseInt(parts[2]);
+                }
+                // check if initializer is actually valid and create symbol
                 if (this.expression instanceof IAstNodeArrayLit arr) {
                     if ((arr.getSize() != 0) && (arr.getSize() != expsize)) {
                         throw new IncorrectNumberOfAruguments(this.name);
