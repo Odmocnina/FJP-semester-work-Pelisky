@@ -149,7 +149,20 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
             }
             return new CallNode(identifierName, arguments);
         } else {
-            return new AssignNode(identifierName, visit(ctx.assignTail().expr()));
+            var assignexpr = visit(ctx.assignTail().expr());
+            if (assignexpr instanceof IAstNodeExpression ex) {
+                if (ctx.assignTail().arrayExprTail() != null) {
+                    var arroffexpr = visit(ctx.assignTail().arrayExprTail().expr());
+                    if (arroffexpr instanceof IAstNodeExpression ar) {
+                        return new ArrayAssignNode(identifierName, ex, ar);
+                    } else {
+                        throw new RuntimeException("Array offset in initializer was not an expression (this shouldn't happen)");
+                    }
+                }
+                return new AssignNode(identifierName, ex);
+            } else {
+                throw new RuntimeException("Variable initializer was not an expression (this shouldn't happen)");
+            }
         }
     }
 

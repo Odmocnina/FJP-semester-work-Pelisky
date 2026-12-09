@@ -88,7 +88,7 @@ idStat
     ;
 
 assignTail
-    : ASSIGN expr SEMI
+    : arrayExprTail? ASSIGN expr SEMI
     ;
 
 callTail
