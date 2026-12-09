@@ -3,6 +3,7 @@ package cz.zcu.ast;
 import cz.zcu.CustomLangBaseVisitor;
 import cz.zcu.CustomLangParser;
 import cz.zcu.ast.nodes.*;
+import org.antlr.v4.runtime.misc.ParseCancellationException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -340,8 +341,12 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
      **/
     @Override
     public IAstNodeExpression visitIntLitExpr(CustomLangParser.IntLitExprContext ctx) {
-        int value = Integer.parseInt(ctx.INT_LITERAL().getText());
-        return new IntegerNode(value);
+        try {
+            int value = Integer.parseInt(ctx.INT_LITERAL().getText());
+            return new IntegerNode(value);
+        } catch (NumberFormatException e) {
+            throw new ParseCancellationException("Integer is too large: " + ctx.INT_LITERAL().getText(), e);
+        }
     }
 
     /**

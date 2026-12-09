@@ -37,7 +37,7 @@ class ParserFuzzTest {
 	}
 
 	static List<Path> regressions() throws IOException {
-		Path directory = Path.of( "src/test/resources/failed-tests");
+		Path directory = Path.of("src/test/resources/failed-tests");
 
 		try (var files = Files.list(directory)) {
 			var programs = files.filter(Files::isRegularFile).filter(path -> path.toString().endsWith(".txt")).sorted().collect(Collectors.toList());
@@ -82,8 +82,12 @@ class ParserFuzzTest {
 			throw new TestAbortedException();
 		}
 
-		var visitor = new ASTBuilder();
-		IAstNode mytree = visitor.visit(tree);
+		try {
+			var visitor = new ASTBuilder();
+			IAstNode mytree = visitor.visit(tree);
+		} catch (ParseCancellationException e) { // TODO: more fine-grained errors
+			throw new TestAbortedException();
+		}
 
 //		CodeGenerator codegen = new CodeGenerator();
 //		var code = codegen.compile(mytree);
