@@ -77,17 +77,17 @@ public class CallNode implements IAstNodeExpression {
                         + " arguments, got " + arguments.size());
             }
 
+            // check arguments from left to right
+            for (IAstNode arg : arguments) {
+                arg.analyze(scope);
+            }
+
             for (int i = 0; i < arguments.size(); i++) {
                 var realval = arguments.get(i).getExpressionResultType();
                 var expval = Symbol.VarType.valueOf(expParams.get(i+paramoffset).type().toUpperCase());
                 if (expval != realval) {
                     throw new TypeMismatch(expval.name(), realval.name());
                 }
-            }
-
-            // check arguments from left to right
-            for (IAstNode arg : arguments) {
-                arg.analyze(scope);
             }
         } else {
             throw new RuntimeException("Node in call expression is not callable (this shouldn't happen)");
