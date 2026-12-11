@@ -3,6 +3,7 @@ package cz.zcu.ast;
 import cz.zcu.CustomLangBaseVisitor;
 import cz.zcu.CustomLangParser;
 import cz.zcu.ast.nodes.*;
+import cz.zcu.exceptions.TypeMismatch;
 import org.antlr.v4.runtime.misc.ParseCancellationException;
 
 import java.util.ArrayList;
@@ -445,6 +446,17 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
                 throw new RuntimeException(String.format("One of the operands in a prefix operator wasn't an expression (this shouldn't happen), %s (%s) {%s}", operator, argsList, tmp));
         }
 
+        if (operator.equals(".")) {
+            var arrexprs = new ArrayList<IAstNodeArrayLit>();
+            for (IAstNodeExpression expr : operands) {
+                if (expr instanceof IAstNodeArrayLit arrayLit) {
+                    arrexprs.add(arrayLit);
+                } else {
+                    throw new TypeMismatch("Array or string literal", "Something else");
+                }
+            }
+            return new ConcatenationNode(arrexprs);
+        }
         return new OperationNode(operator, operands);
     }
     /**

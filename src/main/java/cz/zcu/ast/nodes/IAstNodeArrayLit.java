@@ -2,6 +2,11 @@ package cz.zcu.ast.nodes;
 
 import java.util.List;
 
+/**
+ * Interface for nodes that contain multiple sequential values.
+ * For example, array and string literals.
+ * They can be used to initialize arrays.
+ */
 public interface IAstNodeArrayLit extends IAstNodeExpression {
 
 	/**

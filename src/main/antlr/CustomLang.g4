@@ -162,7 +162,7 @@ minusFollow
     ;
 
 prefixOp
-    : PLUS | MUL | DIV | MOD | compareOp
+    : PLUS | MUL | DIV | MOD | compareOp | CONCAT
     ;
 
 compareOp
@@ -228,6 +228,7 @@ NEGATION   : '!' ;
 
 // rest
 ASSIGN     : ':=' ;
+CONCAT	   : '.' ;
 
 // wrapping and ending of the commands
 LPAREN : '(' ;

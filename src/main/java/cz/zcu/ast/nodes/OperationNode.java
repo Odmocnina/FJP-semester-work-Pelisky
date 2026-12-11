@@ -25,7 +25,7 @@ public class OperationNode implements IAstNodeExpression {
     public String operator;
 
     /** list of parameters for the operations **/
-    public List<IAstNodeExpression> operands;
+    public List<? extends IAstNodeExpression> operands;
 
     /**
      * Creates a new operation node with the given operator and list of operands.
@@ -33,7 +33,7 @@ public class OperationNode implements IAstNodeExpression {
      * @param operator the operator for this operation node
      * @param operands the list of operands for this operation node
      **/
-    public OperationNode(String operator, List<IAstNodeExpression> operands) {
+    public OperationNode(String operator, List<? extends IAstNodeExpression> operands) {
         this.operator = operator;
         this.operands = operands;
     }
@@ -76,26 +76,28 @@ public class OperationNode implements IAstNodeExpression {
         // check that all operands have the same type
         if (operands.stream().map(IAstNodeExpression::getExpressionResultType).distinct().count() > 1) {
             // there must be at least two elements for this to happen so we can safely assume nonnulls
+            // TODO: report the actual mismatched operands and not just the first two
             throw new TypeMismatch(operands.get(0).getExpressionResultType().name(), operands.get(1).getExpressionResultType().name());
         }
     }
 
     // only ever takes two args, except for the '!'
-    private boolean isBinary() {
+    protected boolean isBinary() {
         return isComparator() || isLogical();
     }
-    // take numerics only
-    private boolean isComparator() {
+
+    // take numerics only and always 2
+    protected boolean isComparator() {
         return operator.equals("=") || operator.equals("!=") || operator.equals("<") || operator.equals("<=") || operator.equals(">=") || operator.equals(">");
     }
 
-    // also take numerics only
-    private boolean isNumeric() {
+    // also take numerics only, but any amount
+    protected boolean isNumeric() {
         return operator.equals("+") || operator.equals("-") || operator.equals("*") || operator.equals("/") || operator.equals("%");
     }
 
-    // take booleans only
-    private boolean isLogical() {
+    // take booleans only, again only 2
+    protected boolean isLogical() {
         return operator.equals("&") || operator.equals("|") || operator.equals("!");
     }
 
@@ -103,7 +105,7 @@ public class OperationNode implements IAstNodeExpression {
      * Generates code for the operation node by generating code for its operands.
      *
      * @param tableOfCurrentScope the current scope for code generation
-     * @return
+     * @return List of instructions representing the node in code
      **/
     @Override
     public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {

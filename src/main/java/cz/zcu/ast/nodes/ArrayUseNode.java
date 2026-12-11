@@ -4,6 +4,7 @@ import cz.zcu.codegen.instructions.*;
 import cz.zcu.exceptions.IncorrectOperatorException;
 import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.exceptions.TypeMismatch;
+import cz.zcu.exceptions.UnknownSymbol;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 import cz.zcu.utils.SemanticHelper;
@@ -29,6 +30,11 @@ public class ArrayUseNode implements IAstNodeExpression {
 	 */
 	private String name;
 
+	/**
+	 * So we can satisfy {@link getExpressionResultType} without needing to add the scope
+	 */
+	private Symbol.VarType type = null;
+
 	public ArrayUseNode(String name, IAstNodeExpression offset) {
 		this.offset = offset;
 		this.name = name;
@@ -40,6 +46,14 @@ public class ArrayUseNode implements IAstNodeExpression {
 		if (this.offset.getExpressionResultType() != Symbol.VarType.INT) {
 			throw new TypeMismatch(Symbol.VarType.INT.name(), this.offset.getExpressionResultType().name());
 		}
+		Symbol s = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name);
+		if (s == null) {
+			throw new UnknownSymbol(this.name);
+		}
+		if (s.stype() != Symbol.SymbolType.ARRAY && s.vtype() != Symbol.VarType.STR) {
+			throw new IncorrectOperatorException("Array subscripts can only be used for array variables (for now)");
+		}
+		this.type = s.vtype();
 		// TODO: check bounds if possible
 	}
 
@@ -82,7 +96,10 @@ public class ArrayUseNode implements IAstNodeExpression {
 
 	@Override
 	public Symbol.VarType getExpressionResultType() {
-		throw new NotImplemented("array dereferences");
+		if (this.type == null) {
+			throw new RuntimeException("Arrau subscript was required to return type before it was analyzed");
+		}
+		return this.type;
 	}
 
 }
