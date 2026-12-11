@@ -13,22 +13,37 @@ import java.util.List;
  * This is a node just for one operator so we can hardcode the is* checks in the parent class.
  */
 public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit {
-
-	public List<IAstNodeArrayLit> operands;
 	/**
 	 * Creates a new concatenation node with the given list of operands.
 	 * (Operator is always ".")
 	 *
 	 * @param operands the list of operands for this operation node
 	 **/
-	public ConcatenationNode(List<IAstNodeArrayLit> operands) {
+	public ConcatenationNode(List<IAstNodeExpression> operands) {
 		super(".", operands);
 		this.operands = operands;
 	}
 
 	@Override
 	public int getSize() {
-		return this.operands.stream().mapToInt(IAstNodeArrayLit::getSize).sum();
+		return this.operands.stream().mapToInt(node -> {
+			if (node instanceof IAstNodeArrayLit arrlit) {
+				return arrlit.getSize();
+			} else {
+				if (node instanceof IdentificationNode id) {
+					if (id.getSymbol().stype() == Symbol.SymbolType.ARRAY) {
+						return ((IntegerNode) id.getSymbol().value()).value;
+					} else if (id.getSymbol().vtype() == Symbol.VarType.STR) {
+						return ((StringNode) id.getSymbol().value()).value.length();
+					} else {
+						return 1; // all others are scalars
+					}
+				} else {
+					// expressions are normally just size 1
+					return 1;
+				}
+			}
+		}).sum();
 	}
 
 	@Override
@@ -39,7 +54,12 @@ public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit
 	@Override
 	public Symbol.VarType getExpressionResultType() {
 		// should be analyzed first
-		return operands.getFirst().getExpressionResultType();
+		var tmp = operands.getFirst().getExpressionResultType();
+		// TODO: ugly fix later
+		if (tmp == Symbol.VarType.STR) {
+			return Symbol.VarType.INT;
+		}
+		return tmp;
 	}
 
 	@Override
@@ -50,19 +70,19 @@ public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit
 	@Override
 	public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
 		var instr = new ArrayList<Instruction<? extends Instruction.Par>>();
-		for  (IAstNodeArrayLit operand : this.operands) {
+		for  (var operand : this.operands) {
 			instr.addAll(operand.generate(tableOfCurrentScope));
 		}
 		return instr;
 	}
 
 	/**
-	 * Always returns true for this operator.
-	 * @return {@code true}
+	 * Always returns false for this operator.
+	 * @return {@code false}
 	 */
 	@Override
 	protected boolean isBinary() {
-		return true;
+		return false;
 	}
 
 	/**

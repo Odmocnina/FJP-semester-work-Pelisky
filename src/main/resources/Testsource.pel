@@ -1,8 +1,8 @@
 Program HelloWorld;
 
 Const {
-	str s := "AB";
-	str s2 := "CD";
+	str s := "ABC";
+	str s2 := "DEF";
 }
 
 Procedures {
@@ -12,9 +12,9 @@ Functions {
 }
 
 Code {
-	var array-int-2 a := s;
-	var array-int-2 b := s2;
-	var array-int-6 c := .("ABC", "DEF");
+	var array-int-3 a := s;
+	var array-int-3 b := s2;
+	var array-int-6 c := .(65, 66, 67, 68, 69, 70);
 	WriteLn(c[2]);
 	WriteLn(c[3]);
 }

@@ -6,6 +6,7 @@ import cz.zcu.exceptions.UnknownSymbol;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /********************************************
@@ -21,7 +22,7 @@ public class IdentificationNode implements IAstNodeExpression {
     public String name;
 
 	// so we don't have to worry about scope later
-	private Symbol.VarType varType;
+	private Symbol symbol;
 
     /**
      * Creates a new identification node with the given name.
@@ -45,7 +46,7 @@ public class IdentificationNode implements IAstNodeExpression {
 		if (thissym == null) {
 			throw new UnknownSymbol(this.name);
 		}
-		this.varType = thissym.vtype();
+		this.symbol = thissym;
     }
 
     /**
@@ -62,13 +63,31 @@ public class IdentificationNode implements IAstNodeExpression {
         // in case of constant give the value
         if (s.stype() == Symbol.SymbolType.CONSTANT) {
             return s.value().generate(SymbolTable.GLOBAL_SCOPE);
-        }
+        } else if (s.stype() == Symbol.SymbolType.ARRAY) {
+			var instr = new ArrayList<Instruction<? extends Instruction.Par>>();
+			for (int i = 0; i < ((IntegerNode)s.value()).value; i++) {
+				instr.add(new LodInstruction(s.address()+i));
+			}
+			return instr;
+		}
 
 		return List.of(new LodInstruction(s));
     }
 
 	@Override
 	public Symbol.VarType getExpressionResultType() {
-		return this.varType;
+		return this.symbol.vtype();
+	}
+
+	/**
+	 * Get the symbol that this variable is bound to.
+	 * DO NOT TOUCH, ONLY READ
+	 * @return symbol used for this variable
+	 */
+	public Symbol getSymbol() {
+		if (this.symbol == null) {
+			throw new RuntimeException("ID node symbol required before analysis");
+		}
+		return this.symbol;
 	}
 }

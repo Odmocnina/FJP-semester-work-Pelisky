@@ -447,15 +447,7 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
         }
 
         if (operator.equals(".")) {
-            var arrexprs = new ArrayList<IAstNodeArrayLit>();
-            for (IAstNodeExpression expr : operands) {
-                if (expr instanceof IAstNodeArrayLit arrayLit) {
-                    arrexprs.add(arrayLit);
-                } else {
-                    throw new TypeMismatch("Array or string literal", "Something else");
-                }
-            }
-            return new ConcatenationNode(arrexprs);
+            return new ConcatenationNode(operands);
         }
         return new OperationNode(operator, operands);
     }
