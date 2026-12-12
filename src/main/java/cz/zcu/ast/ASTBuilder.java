@@ -525,6 +525,12 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
         return new ArrayLiteralNode(elements);
     }
 
+    /**
+     * Helper method to build a list of parameters from the parse tree context.
+     *
+     * @param ctx the context of the parameter list in the parse tree
+     * @return a list of Parameter objects representing the parameters
+     **/
     private List<Parameter> buildParams(CustomLangParser.ParamListContext ctx) {
         List<Parameter> params = new ArrayList<>();
         if (ctx != null) {
@@ -533,6 +539,22 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
             }
         }
         return params;
+    }
+
+    /**
+     * Visits a ternary expression ?(cond, a, b) and constructs a corresponding TernaryNode.
+     *
+     * @param ctx the context of the ternary expression in the parse tree
+     * @return a TernaryNode representing the ternary operator
+     **/
+    @Override
+    public IAstNode visitTernaryExpr(CustomLangParser.TernaryExprContext ctx) {
+        if (visit(ctx.condition) instanceof IAstNodeExpression c
+                && visit(ctx.trueExpr) instanceof IAstNodeExpression t
+                && visit(ctx.falseExpr) instanceof IAstNodeExpression f) {
+            return new TernaryNode(c, t, f);
+        }
+        throw new RuntimeException("Part of ternary operator was not an expression (this shouldn't happen)");
     }
 
 }

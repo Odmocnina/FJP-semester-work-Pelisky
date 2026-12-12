@@ -57,7 +57,7 @@ public class Main {
         // create a stream of the code from our code file
 		CharStream input;
 		if (args.length > 0) {
-			 input = CharStreams.fromStream(Loader.getResourceAsStream("Testsource.pel", Main.class.getClassLoader()));
+			 input = CharStreams.fromStream(Loader.getResourceAsStream("TestBool.pel", Main.class.getClassLoader()));
 		} else {
 			input = CharStreams.fromString("""
 					Program HelloWorld;

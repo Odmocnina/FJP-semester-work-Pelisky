@@ -141,6 +141,9 @@ type
 // expressions
 expr
     : prefixOp LPAREN argList RPAREN            #prefixExpr			// Binary op +(2, 2) or <(a, b)
+    | QUESTION LPAREN condition=expr COMMA
+                         trueExpr=expr  COMMA
+                         falseExpr=expr RPAREN  #ternaryExpr      // ?(condition, ifTrue, ifFalse)
     | ID ( callExprTail | arrayExprTail )  		#callExpr			// call of function or a variable: myFunc(1, 2), its united so that it doesnt do collisions
     | MINUS  minusFollow						#minusFollowExpr	// either unary minus or a minus expression
     | INT_LITERAL								#intLitExpr			// numbers, text, booleans
@@ -225,6 +228,9 @@ NEQ_OP     : '!=' ;
 AND        : '&' ;
 OR         : '|' ;
 NEGATION   : '!' ;
+
+// ternary operator
+QUESTION   : '?' ;
 
 // rest
 ASSIGN     : ':=' ;
