@@ -469,7 +469,12 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
 
     @Override
     public ConstDeclNode visitConstDecl(CustomLangParser.ConstDeclContext ctx) {
-        return new ConstDeclNode(ctx.type().getText(), ctx.ID().getText(), visit(ctx.expr()));
+        var tmp = visit(ctx.expr());
+        if (tmp instanceof IAstNodeExpression expr) {
+            return new ConstDeclNode(ctx.type().getText(), ctx.ID().getText(), expr);
+        } else {
+            throw new RuntimeException("Contents of the const declarations weren't an expression. " + tmp);
+        }
     }
 
     @Override
