@@ -1,8 +1,10 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.ast.ExpressionResult;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.OperationInstruction;
 import cz.zcu.codegen.instructions.OperationPar;
+import cz.zcu.exceptions.NotConstexprException;
 import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
@@ -39,7 +41,7 @@ public class UnaryMinusNode implements IAstNodeExpression {
     @Override
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
         expression.analyze(tableOfCurrentScope);
-        if (expression.getExpressionResultType() != Symbol.VarType.INT || expression.getExpressionResultType() != Symbol.VarType.REAL) {
+        if (expression.getExpressionResultType() != Symbol.VarType.INT && expression.getExpressionResultType() != Symbol.VarType.REAL) {
             throw new TypeMismatch(Symbol.VarType.INT.name(), expression.getExpressionResultType().name());
         }
     }
@@ -60,5 +62,16 @@ public class UnaryMinusNode implements IAstNodeExpression {
     @Override
     public Symbol.VarType getExpressionResultType() {
         return this.expression.getExpressionResultType();
+    }
+
+    @Override
+    public ExpressionResult getResult() throws NotConstexprException {
+        if (this.expression.getExpressionResultType() == Symbol.VarType.INT) {
+            return new ExpressionResult(this.expression.getResult().integer() * -1);
+        } else if (this.expression.getExpressionResultType() == Symbol.VarType.REAL) {
+            return new ExpressionResult(this.expression.getResult().real() * -1);
+        } else {
+            throw new RuntimeException("UnaryMinusNode was not analyzed before asked to provide results");
+        }
     }
 }
