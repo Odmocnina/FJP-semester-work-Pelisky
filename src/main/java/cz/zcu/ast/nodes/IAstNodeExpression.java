@@ -2,7 +2,6 @@ package cz.zcu.ast.nodes;
 
 import cz.zcu.ast.ExpressionResult;
 import cz.zcu.exceptions.NotConstexprException;
-import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.symboltable.Symbol;
 
 public interface IAstNodeExpression extends IAstNode {
@@ -32,13 +31,13 @@ public interface IAstNodeExpression extends IAstNode {
 		try {
 			ExpressionResult expressionResult = getResult();
 			var exprrestype = getExpressionResultType();
-			switch (exprrestype) {
-				case INT -> {
-					result = new IntegerNode(expressionResult.integer());
-				}
-				default -> {throw new NotImplemented("Non-integer constexpr");
-				}
-			}
+			result = switch (exprrestype) {
+				case VOID -> null;
+				case INT -> new IntegerNode(expressionResult.integer());
+				case REAL -> new RealNode(expressionResult.real());
+				case BOOL -> new BooleanNode(expressionResult.bool());
+				case STR -> new StringNode(expressionResult.str());
+			};
 		} catch (NotConstexprException e) {
 			return null;
 		}
