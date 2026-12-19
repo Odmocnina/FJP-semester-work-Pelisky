@@ -146,6 +146,11 @@ public class OperationNode implements IAstNodeExpression {
                 instructions.addAll(operands.get(i).generate(tableOfCurrentScope));
         		instructions.add(opin);
             }
+            // After mutliplication of reals, the result must be divided by the number of operands times the precision
+            if (operator.equals("*") && getExpressionResultType() == Symbol.VarType.REAL) {
+                instructions.add(new LitInstruction((int) Math.pow(100, this.operands.size())));
+                instructions.add(new OperationInstruction(OperationPar.OPS.DIV));
+            }
         }
         return instructions;
     }
