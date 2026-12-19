@@ -39,6 +39,9 @@ public class SemanticHelper {
         if (node instanceof OperationNode o) {
             return o.operands.stream().allMatch(operand -> isCompileTimeConstant(operand));
         }
+        if (node instanceof TernaryNode o) {
+            return isCompileTimeConstant(o.condition) && isCompileTimeConstant(o.falseExpr) && isCompileTimeConstant(o.trueExpr);
+        }
         if (node instanceof IdentificationNode id) {
             Symbol s = SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(SymbolTable.GLOBAL_SCOPE, id.name);
             return s != null && s.stype() == Symbol.SymbolType.CONSTANT;
