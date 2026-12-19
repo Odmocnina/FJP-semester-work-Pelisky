@@ -1,0 +1,8 @@
+Program Test;
+Code {
+    var int i := read();
+    var real r;
+    r := read();
+    writeln(i);
+    writeln(r);
+}

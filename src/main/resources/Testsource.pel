@@ -1,8 +1,14 @@
-Program Test;
+Program HelloWorld;
+
+Const {
+}
+
+Procedures {
+}
+
+Functions {
+}
+
 Code {
-    var int i := read();
-    var real r;
-    r := read();
-    writeln(i);
-    writeln(r);
+	var real a := /(2.0, 0.5, 2.0);
 }

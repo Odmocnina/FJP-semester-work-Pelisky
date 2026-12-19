@@ -1,0 +1,10 @@
+Program HelloWorld;
+
+Code {
+	var real a := 2.7;
+	var real c := 3.14;
+
+	var int b := ?(<(a, c), +(1, 1), *(2, 8));
+
+	WriteLn(b);
+}
