@@ -1,0 +1,14 @@
+package cz.zcu.codegen.instructions;
+
+/******************************************
+ * Class for representing REA (read from input) instruction
+ *
+ * @author Michael Hladky, Victor Verner
+ * @version 1.0
+ ******************************************/
+public final class ReadInstruction extends Instruction {
+
+    public ReadInstruction() {
+        super("REA", 0, new NumeralPar(0));
+    }
+}
