@@ -1,10 +1,8 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.ast.ExpressionResult;
 import cz.zcu.codegen.instructions.*;
-import cz.zcu.exceptions.IncorrectOperatorException;
-import cz.zcu.exceptions.NotImplemented;
-import cz.zcu.exceptions.TypeMismatch;
-import cz.zcu.exceptions.UnknownSymbol;
+import cz.zcu.exceptions.*;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 import cz.zcu.utils.SemanticHelper;
@@ -23,12 +21,12 @@ public class ArrayUseNode implements IAstNodeExpression {
 	/**
 	 * Expression used to index into the array
 	 */
-	private IAstNodeExpression offset;
+	public IAstNodeExpression offset;
 
 	/**
 	 * Name of the array being referenced
 	 */
-	private String name;
+	public String name;
 
 	/**
 	 * So we can satisfy {@link getExpressionResultType} without needing to add the scope
@@ -50,7 +48,7 @@ public class ArrayUseNode implements IAstNodeExpression {
 		if (s == null) {
 			throw new UnknownSymbol(this.name);
 		}
-		if (s.stype() != Symbol.SymbolType.ARRAY && s.vtype() != Symbol.VarType.STR) {
+		if (s.stype() != Symbol.SymbolType.ARRAY && s.vtype() != Symbol.VarType.STR && !(s.stype() == Symbol.SymbolType.CONSTANT && s.value() instanceof IAstNodeArrayLit)) {
 			throw new IncorrectOperatorException("Array subscripts can only be used for array variables (for now)");
 		}
 		this.type = s.vtype();
@@ -60,21 +58,23 @@ public class ArrayUseNode implements IAstNodeExpression {
 	@Override
 	public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
 		Symbol s = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name);
-		if (s.stype() != Symbol.SymbolType.ARRAY && s.vtype() != Symbol.VarType.STR) {
-			throw new IncorrectOperatorException("Array subscripts can only be used for array variables (for now)");
-		}
 		if (this.offset instanceof IntegerNode i) {
+			// constant offsets shortcuts
+			// TODO: replace with just optimizing
 			if (s.stype() == Symbol.SymbolType.ARRAY) {
 				return List.of(new LodInstruction(s.address() + i.value));
-			} else { // string
+			} else if (s.vtype() == Symbol.VarType.STR) { // string
 				if (s.value() instanceof StringNode string) {
 					var retchar = (IntegerNode) string.getElements().get(i.value);
 					return List.of(new LitInstruction(retchar.value));
 				} else {
 					throw new RuntimeException("The value of a string constants was not a StringNode (this shouldn't happen)");
 				}
+			} else {
+				return ((IAstNodeArrayLit) s.value()).getElements().get(i.value).generate(tableOfCurrentScope);
 			}
 		} else {
+			// offset is only known at runtime
 			var instr = new ArrayList<Instruction<? extends Instruction.Par>>();
 			if (s.stype() == Symbol.SymbolType.ARRAY) {
 				instr.add(new LitInstruction(0)); // level for DLOD
@@ -87,8 +87,8 @@ public class ArrayUseNode implements IAstNodeExpression {
 				if (!SemanticHelper.isCompileTimeConstant(offset)) {
 					throw new NotImplemented("String dereferences with non-compile-time-constants (copy the string to an array)");
 				} else {
-					// actually TODO
-					throw new NotImplemented("String dereferences with compile-time-constants");
+					int realoff = offset.getResult().integer();
+					return ((StringNode) s.value()).getElements().get(realoff).generate(tableOfCurrentScope);
 				}
 			}
 		}
@@ -97,9 +97,25 @@ public class ArrayUseNode implements IAstNodeExpression {
 	@Override
 	public Symbol.VarType getExpressionResultType() {
 		if (this.type == null) {
-			throw new RuntimeException("Arrau subscript was required to return type before it was analyzed");
+			throw new RuntimeException("Array subscript was required to return type before it was analyzed");
+		} else if (this.type == Symbol.VarType.STR) {
+			return Symbol.VarType.INT; // dereferencing a string gets an int
+		} else {
+			return this.type;
 		}
-		return this.type;
 	}
 
+	@Override
+	public ExpressionResult getResult() throws NotConstexprException {
+		Symbol s = SymbolTable.SYMBOL_TABLE.getSymbol(SymbolTable.GLOBAL_SCOPE, this.name);
+		if (s == null || s.stype() != Symbol.SymbolType.CONSTANT) {
+			throw new NotConstexprException("Array subscript was not used on a constant");
+		}
+		var offset = this.offset.getResult().integer();
+		if (s.value() instanceof IAstNodeArrayLit l) {
+			return l.getElements().get(offset).getResult();
+	 	} else {
+			throw new RuntimeException("Contents of symbol were not an array literal node when generating constexpr");
+		}
+	}
 }

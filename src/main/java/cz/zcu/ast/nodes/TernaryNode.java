@@ -1,9 +1,11 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.ast.ExpressionResult;
 import cz.zcu.codegen.instructions.CondJumpInstruction;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.JumpInstruction;
 import cz.zcu.codegen.instructions.LabelInstruction;
+import cz.zcu.exceptions.NotConstexprException;
 import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
@@ -86,7 +88,8 @@ public class TernaryNode implements IAstNodeExpression {
     /**
      * Generates code for the ternary operator. Same layout as if-else, but each branch
      * leaves exactly one value on the stack:
-     *
+     * <p>
+     * {@code
      *   [condition]
      *   JPC  elseLab        ; jump when the condition is false
      *   [trueExpr]
@@ -94,15 +97,16 @@ public class TernaryNode implements IAstNodeExpression {
      * elseLab:
      *   [falseExpr]
      * endLab:
-     *
+     * }
+     * </p>
      * @param tableOfCurrentScope the current scope for code generation
      * @return list of PL/0 instructions representing the ternary operator
      **/
     @Override
     public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
-        ArrayList code = new ArrayList<>(condition.generate(tableOfCurrentScope));
-        ArrayList trueCode = new ArrayList<>(trueExpr.generate(tableOfCurrentScope));
-        ArrayList falseCode = new ArrayList<>(falseExpr.generate(tableOfCurrentScope));
+        var code = new ArrayList<>(condition.generate(tableOfCurrentScope));
+        var trueCode = new ArrayList<>(trueExpr.generate(tableOfCurrentScope));
+        var falseCode = new ArrayList<>(falseExpr.generate(tableOfCurrentScope));
 
         LabelInstruction elseLab = new LabelInstruction("ternelse");
         LabelInstruction endLab = new LabelInstruction("ternend");
@@ -120,5 +124,10 @@ public class TernaryNode implements IAstNodeExpression {
 
         code.add(endLab);
         return code;
+    }
+
+    @Override
+    public ExpressionResult getResult() throws NotConstexprException {
+        return this.condition.getResult().bool() ? this.trueExpr.getResult() : this.falseExpr.getResult();
     }
 }

@@ -1,9 +1,11 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
+import cz.zcu.exceptions.NotConstexprException;
 import cz.zcu.exceptions.VariableRedeclaration;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
+import cz.zcu.utils.ArrayType;
 import cz.zcu.utils.SemanticHelper;
 
 import java.util.List;
@@ -23,7 +25,7 @@ public class ConstDeclNode implements IAstNode {
     public String name;
 
     /** the constant value or expression that gives the value **/
-    public IAstNode expression;
+    public IAstNodeExpression expression;
 
     /**
      * Creates a new node for the constant declaration
@@ -32,7 +34,7 @@ public class ConstDeclNode implements IAstNode {
      * @param name name of the declared constant
      * @param expression value or expression giving the value of the constant
      **/
-    public ConstDeclNode(String type, String name, IAstNode expression) {
+    public ConstDeclNode(String type, String name, IAstNodeExpression expression) {
         this.type = type;
         this.name = name;
         this.expression = expression;
@@ -65,7 +67,7 @@ public class ConstDeclNode implements IAstNode {
         //int G := +(A, x);        // ✗ inside the operator is a variable
         //int H := Z;              // ✗ Z not declared yet
         if (!SemanticHelper.isCompileTimeConstant(expression)) {
-            throw new Exception("Constant '" + this.name
+            throw new NotConstexprException("Constant '" + this.name
                     + "' must be initialized only by literals, operators and other constants");
         }
 
@@ -73,8 +75,24 @@ public class ConstDeclNode implements IAstNode {
 
         // store the value in the table of symbols, the negative address is so that it's not saved in stack and it's not
         // necessary to check if something isn't changing it
-        SymbolTable.SYMBOL_TABLE.putSymbol(globalScope,
-                new Symbol(this.name, Symbol.SymbolType.CONSTANT, Symbol.VarType.valueOf(this.type.toUpperCase()), -1, this.expression));
+        var resexpression = this.expression;
+        try {
+            var tmp = this.expression.optimize();
+            if (tmp != null) {
+                resexpression = tmp;
+            }
+        } catch (NotConstexprException e) {
+            resexpression = this.expression;
+        } finally {
+            if (this.type.startsWith("array")) {
+                var info = ArrayType.ParseType(this.type);
+                SymbolTable.SYMBOL_TABLE.putSymbol(globalScope,
+                        new Symbol(this.name, Symbol.SymbolType.CONSTANT, info.type(), -1, resexpression));
+            } else {
+                SymbolTable.SYMBOL_TABLE.putSymbol(globalScope,
+                        new Symbol(this.name, Symbol.SymbolType.CONSTANT, Symbol.VarType.valueOf(this.type.toUpperCase()), -1, resexpression));
+            }
+        }
     }
 
     /**

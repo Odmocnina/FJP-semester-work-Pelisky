@@ -1,12 +1,15 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.ast.ExpressionResult;
 import cz.zcu.codegen.instructions.Instruction;
+import cz.zcu.exceptions.NotConstexprException;
 import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Special case of an operator that produces values suitable for arrays.
@@ -54,12 +57,7 @@ public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit
 	@Override
 	public Symbol.VarType getExpressionResultType() {
 		// should be analyzed first
-		var tmp = operands.getFirst().getExpressionResultType();
-		// TODO: ugly fix later
-		if (tmp == Symbol.VarType.STR) {
-			return Symbol.VarType.INT;
-		}
-		return tmp;
+		return operands.getFirst().getExpressionResultType();
 	}
 
 	@Override
@@ -110,5 +108,10 @@ public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit
 	@Override
 	protected boolean isNumeric() {
 		return false;
+	}
+
+	@Override
+	public ExpressionResult getResult() throws NotConstexprException {
+		return new ExpressionResult(operands.stream().map(IAstNodeExpression::getResult).map(ExpressionResult::str).collect(Collectors.joining()));
 	}
 }

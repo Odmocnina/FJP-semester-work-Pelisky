@@ -1,6 +1,7 @@
 Program HelloWorld;
 
 Const {
+	int f := +(2, -(10, 2), *(2, +(1, 1)));
 }
 
 Procedures {
@@ -10,5 +11,5 @@ Functions {
 }
 
 Code {
-	var real a := /(2.0, 0.5, 2.0);
+	var int a := f;
 }

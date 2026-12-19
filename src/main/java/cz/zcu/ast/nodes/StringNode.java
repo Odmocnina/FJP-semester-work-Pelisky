@@ -1,7 +1,9 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.ast.ExpressionResult;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.LitInstruction;
+import cz.zcu.exceptions.NotConstexprException;
 import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
@@ -47,8 +49,7 @@ public class StringNode implements IAstNodeArrayLit {
 	}
 
 	/**
-	 * Generates code for the string node. Since a string node does not have any specific code generation requirements,
-	 * this method is empty.
+	 * Generates code for the string node.
 	 *
 	 * @param tableOfCurrentScope the current scope for code generation
 	 * @return List of instructions
@@ -78,6 +79,11 @@ public class StringNode implements IAstNodeArrayLit {
 
 	@Override
 	public Symbol.VarType getExpressionResultType() {
-		return isEmpty() ? Symbol.VarType.VOID : Symbol.VarType.INT;
+		return isEmpty() ? Symbol.VarType.VOID : Symbol.VarType.STR;
+	}
+
+	@Override
+	public ExpressionResult getResult() throws NotConstexprException {
+		return new ExpressionResult(this.value);
 	}
 }

@@ -1,5 +1,7 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.ast.ExpressionResult;
+import cz.zcu.exceptions.NotConstexprException;
 import cz.zcu.symboltable.Symbol;
 
 public interface IAstNodeExpression extends IAstNode {
@@ -12,5 +14,33 @@ public interface IAstNodeExpression extends IAstNode {
 	 */
 	Symbol.VarType getExpressionResultType();
 
-	// TODO: add a getResult here for constant expressions
+	/**
+	 * If this expression can be evaluated at compile-time, return the result of this expression.
+	 * Should be the exact same as if the expression was evaluated at runtime.
+	 *
+	 * @return Result of this expression.
+	 * @throws NotConstexprException If the contents of this expression cannot be evaluated at compile time.
+	 */
+	default ExpressionResult getResult() throws NotConstexprException {
+		throw new NotConstexprException("Default for expression nodes " + this.getClass().getCanonicalName());
+	}
+
+	@Override
+	default IAstNodeExpression optimize() {
+		IAstNodeExpression result;
+		try {
+			ExpressionResult expressionResult = getResult();
+			var exprrestype = getExpressionResultType();
+			result = switch (exprrestype) {
+				case VOID -> null;
+				case INT -> new IntegerNode(expressionResult.integer());
+				case REAL -> new RealNode(expressionResult.real());
+				case BOOL -> new BooleanNode(expressionResult.bool());
+				case STR -> new StringNode(expressionResult.str());
+			};
+		} catch (NotConstexprException e) {
+			return null;
+		}
+		return result;
+	}
 }

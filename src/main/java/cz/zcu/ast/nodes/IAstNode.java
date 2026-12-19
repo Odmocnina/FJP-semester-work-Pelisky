@@ -14,20 +14,28 @@ import java.util.List;
  ********************************************/
 public interface IAstNode {
 
-    /**
-     * Analyzes the AST node within the given scope.
-     *
-     * @param tableOfCurrentScope the current scope for analysis
-     * @throws Exception if an error occurs during analysis
-     **/
-    void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception;
+	/**
+	 * Analyzes the AST node within the given scope.
+	 *
+	 * @param tableOfCurrentScope the current scope for analysis
+	 * @throws Exception if an error occurs during analysis
+	 **/
+	void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception;
 
-    /**
-     * Generates code for the AST node within the given scope using the provided code generator.
-     *
-     * @param tableOfCurrentScope the current scope for code generation
-     * @return List of {@link Instruction}s that represent the Node
-     **/
-    List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope);
+	/**
+	 * Generates code for the AST node within the given scope using the provided code generator.
+	 *
+	 * @param tableOfCurrentScope the current scope for code generation
+	 * @return List of {@link Instruction}s that represent the Node
+	 **/
+	List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope);
 
+	/**
+	 * Tells the node to optimize itself. May return a new node to replace this one.
+	 *
+	 * @return Optionally a new node to replace this one with.
+	 */
+	default IAstNode optimize() {
+		return null;
+	}
 }
