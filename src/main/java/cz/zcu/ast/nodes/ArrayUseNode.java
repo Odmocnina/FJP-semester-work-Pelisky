@@ -98,8 +98,11 @@ public class ArrayUseNode implements IAstNodeExpression {
 	public Symbol.VarType getExpressionResultType() {
 		if (this.type == null) {
 			throw new RuntimeException("Arrau subscript was required to return type before it was analyzed");
+		} else if (this.type == Symbol.VarType.STR) {
+			return Symbol.VarType.INT; // dereferencing a string gets an int
+		} else {
+			return this.type;
 		}
-		return this.type;
 	}
 
 }
