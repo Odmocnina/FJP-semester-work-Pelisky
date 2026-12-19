@@ -1,7 +1,9 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.ast.ExpressionResult;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.LitInstruction;
+import cz.zcu.exceptions.NotConstexprException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 import cz.zcu.utils.Constants;
@@ -54,5 +56,10 @@ public class RealNode implements IAstNodeExpression {
 	@Override
 	public Symbol.VarType getExpressionResultType() {
 		return Symbol.VarType.REAL;
+	}
+
+	@Override
+	public ExpressionResult getResult() throws NotConstexprException {
+		return new ExpressionResult(value);
 	}
 }
