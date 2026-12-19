@@ -1,0 +1,4 @@
+Program StringVariable;
+Code {
+    var str s;
+}

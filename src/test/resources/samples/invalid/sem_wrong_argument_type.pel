@@ -1,0 +1,10 @@
+// real passed where int is expected
+Program WrongArgumentType;
+Functions {
+    add(a: int, b: int): int {
+        return +(a, b);
+    }
+}
+Code {
+    var int s := add(1.5, 2);
+}

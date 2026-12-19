@@ -1,0 +1,49 @@
+// bigger program combining constants, procedures, functions, loops, arrays and read()
+Program Everything;
+Const {
+    int COUNT := 5;
+}
+Procedures {
+    printArray(a0: int, a1: int, a2: int) {
+        writeln(a0);
+        writeln(a1);
+        writeln(a2);
+    }
+}
+Functions {
+    square(x: int): int {
+        return *(x, x);
+    }
+
+    clamp(x: int, low: int, high: int): int {
+        return ?(<(x, low), low, ?(>(x, high), high, x));
+    }
+}
+Code {
+    var array-int-3 values := [0, 0, 0];
+    var int i := 0;
+    var int total := 0;
+    var int limit;
+
+    limit := read();
+
+    while (<(i, 3)) do {
+        values[i] := square(+(i, 1));
+        i := +(i, 1);
+    }
+    printArray(values[0], values[1], values[2]);
+
+    i := 0;
+    repeat {
+        total := +(total, i);
+        i := +(i, 1);
+    } until (>=(i, COUNT));
+
+    writeln(clamp(total, 0, limit));
+
+    if (&(>(total, 5), !(=(limit, 0)))) then {
+        writeln(true);
+    } else {
+        writeln(false);
+    }
+}

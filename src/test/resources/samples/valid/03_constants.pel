@@ -1,0 +1,14 @@
+// constants of all simple types, used in expressions
+Program Constants;
+Const {
+    int MAX := 10;
+    real PI := 3.14;
+    bool DEBUG := false;
+}
+Code {
+    var int doubled := *(MAX, 2);
+    var real circle := *(PI, 2.0);
+    writeln(doubled);
+    writeln(circle);
+    writeln(DEBUG);
+}

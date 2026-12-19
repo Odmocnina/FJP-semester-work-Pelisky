@@ -1,0 +1,4 @@
+// every program has to start with 'Program Name;'
+Code {
+    writeln(1);
+}

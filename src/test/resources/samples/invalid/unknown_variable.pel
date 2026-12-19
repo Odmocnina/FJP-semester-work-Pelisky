@@ -1,0 +1,4 @@
+Program UnknownVariable;
+Code {
+    x := 5;
+}

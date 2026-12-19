@@ -1,0 +1,6 @@
+// the same variable declared twice in one block
+Program Redeclared;
+Code {
+    var int a := 1;
+    var int a := 2;
+}

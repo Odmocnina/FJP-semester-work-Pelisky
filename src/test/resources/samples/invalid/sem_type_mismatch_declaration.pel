@@ -1,0 +1,5 @@
+// real used to initialize an int variable
+Program TypeMismatchDeclaration;
+Code {
+    var int a := 2.5;
+}

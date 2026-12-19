@@ -1,0 +1,5 @@
+// a keyword can't be used as a variable name
+Program KeywordName;
+Code {
+    var int while := 1;
+}

@@ -1,0 +1,15 @@
+// read() for all types, example input: "41 2.5 true" (each value followed by a space or Enter)
+Program ReadTest;
+Code {
+    var int a;
+    var real r;
+    var bool b;
+
+    a := read();
+    r := read();
+    b := read();
+
+    writeln(+(a, 1));
+    writeln(r);
+    writeln(b);
+}

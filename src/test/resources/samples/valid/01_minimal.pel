@@ -1,0 +1,4 @@
+// the smallest possible program: only the mandatory Code block
+Program Minimal;
+Code {
+}

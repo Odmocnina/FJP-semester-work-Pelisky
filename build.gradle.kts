@@ -44,6 +44,33 @@ tasks.named<Test>("test") {
 	useJUnitPlatform {
 		excludeTags("fuzz")
 	}
+	testLogging {
+		events("passed", "skipped", "failed")
+		showStandardStreams = true
+		exceptionFormat = TestExceptionFormat.FULL
+	}
+}
+
+// valid / invalid sample programs
+tasks.register<Test>("samplesTest") {
+	group = "verification"
+	description = "Compile the valid and invalid sample programs and print the results"
+
+	testClassesDirs = sourceSets.test.get().output.classesDirs
+	classpath = sourceSets.test.get().runtimeClasspath
+
+	useJUnitPlatform()
+	filter {
+		includeTestsMatching("*CompilerSamplesTest")
+	}
+
+	outputs.upToDateWhen { false }   // run every time, so the table is always printed
+
+	testLogging {
+		events("passed", "skipped", "failed")
+		showStandardStreams = true
+		exceptionFormat = TestExceptionFormat.FULL
+	}
 }
 
 var fuzzDir = layout.buildDirectory.dir("fuzz-inputs")

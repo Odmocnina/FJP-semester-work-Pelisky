@@ -1,0 +1,7 @@
+/* block comment
+   over more lines */
+Program Comments; // line comment after code
+Code {
+    // comment inside a block
+    var int a := 1; /* comment in the middle */ writeln(a);
+}

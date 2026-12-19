@@ -1,0 +1,23 @@
+// procedures with and without parameters, procedure calling another procedure
+Program ProcedureDemo;
+Procedures {
+    hello() {
+        writeln(1);
+    }
+
+    printTwice(x: int) {
+        writeln(x);
+        writeln(x);
+    }
+
+    printSum(a: int, b: int) {
+        var int s := +(a, b);
+        writeln(s);
+        hello();
+    }
+}
+Code {
+    hello();
+    printTwice(7);
+    printSum(2, 3);
+}

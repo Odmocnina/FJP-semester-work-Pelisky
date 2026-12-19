@@ -1,8 +1,5 @@
-Program Test;
+// real used to initialize an int variable
+Program TypeMismatchDeclaration;
 Code {
-    var int i := read();
-    var real r;
-    r := read();
-    writeln(i);
-    writeln(r);
+    var int a := +(1, true);
 }

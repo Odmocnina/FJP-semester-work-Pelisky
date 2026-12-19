@@ -1,0 +1,5 @@
+// the Code block is mandatory
+Program NoCode;
+Const {
+    int A := 1;
+}

@@ -1,0 +1,16 @@
+// declaration of variables of all simple types, assignment and printing
+Program Variables;
+Code {
+    var int i := 42;
+    var real r := 3.14;
+    var bool b := true;
+    var int later;
+
+    later := 7;
+    i := -12;
+
+    writeln(i);
+    writeln(r);
+    writeln(b);
+    writeln(later);
+}

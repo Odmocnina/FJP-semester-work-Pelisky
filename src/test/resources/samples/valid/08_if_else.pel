@@ -1,0 +1,23 @@
+// if with and without else, nested if
+Program IfElse;
+Code {
+    var int x := 15;
+
+    if (>(x, 10)) then {
+        writeln(1);
+    }
+
+    if (<(x, 10)) then {
+        writeln(2);
+    } else {
+        writeln(3);
+    }
+
+    if (>(x, 0)) then {
+        if (=(%(x, 2), 1)) then {
+            writeln(true);
+        } else {
+            writeln(false);
+        }
+    }
+}

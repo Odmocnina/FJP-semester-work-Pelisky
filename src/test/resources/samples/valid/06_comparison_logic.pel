@@ -1,0 +1,20 @@
+// comparison and logical operators, results are bool
+Program ComparisonLogic;
+Code {
+    var int a := 3;
+    var int b := 8;
+    var bool t := true;
+    var bool f := false;
+
+    writeln(<(a, b));     // true
+    writeln(>(a, b));     // false
+    writeln(<=(a, 3));    // true
+    writeln(>=(b, 9));    // false
+    writeln(=(a, 3));     // true
+    writeln(!=(a, b));    // true
+
+    writeln(&(t, f));     // false
+    writeln(|(t, f));     // true
+    writeln(!(f));        // true
+    writeln(&(<(a, b), !=(b, 0)));   // combined: true
+}

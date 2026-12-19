@@ -1,0 +1,5 @@
+// call of a function that doesn't exist
+Program UnknownFunction;
+Code {
+    var int a := doesNotExist(1);
+}

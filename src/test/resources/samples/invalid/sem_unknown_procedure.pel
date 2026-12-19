@@ -1,0 +1,5 @@
+// call of a procedure that doesn't exist
+Program UnknownProcedure;
+Code {
+    doesNotExist();
+}

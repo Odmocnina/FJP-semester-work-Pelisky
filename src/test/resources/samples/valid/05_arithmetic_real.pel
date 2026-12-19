@@ -1,0 +1,12 @@
+// arithmetic operators with real numbers
+Program ArithmeticReal;
+Code {
+    var real x := 7.5;
+    var real y := 2.5;
+
+    writeln(+(x, y));     // 10.000
+    writeln(-(x, y));     // 5.000
+    writeln(*(x, y));     // 18.750
+    writeln(/(x, y));     // 3.000
+    writeln(-(y, x));     // -5.000
+}

@@ -1,0 +1,9 @@
+// repeat-until loop: repeats until the condition is true
+Program RepeatUntilLoop;
+Code {
+    var int i := 0;
+    repeat {
+        writeln(i);
+        i := +(i, 2);
+    } until (>=(i, 6));
+}

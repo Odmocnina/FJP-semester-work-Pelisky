@@ -1,0 +1,15 @@
+// Functions have to come after Procedures
+Program WrongOrder;
+Functions {
+    one(): int {
+        return 1;
+    }
+}
+Procedures {
+    p() {
+        writeln(1);
+    }
+}
+Code {
+    p();
+}

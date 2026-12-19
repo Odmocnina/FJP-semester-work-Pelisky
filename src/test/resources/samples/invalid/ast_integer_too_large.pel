@@ -1,0 +1,5 @@
+// integer literal doesn't fit into int
+Program TooLarge;
+Code {
+    var int a := 99999999999;
+}

@@ -1,0 +1,10 @@
+// for loop from 1 to 5
+Program ForLoop;
+Code {
+    var int i;
+    var int sum := 0;
+    for (i : 1 -> 5) do {
+        sum := +(sum, i);
+    }
+    writeln(sum);
+}

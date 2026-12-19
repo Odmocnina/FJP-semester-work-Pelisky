@@ -1,0 +1,5 @@
+// array of int initialized with reals
+Program ArrayWrongType;
+Code {
+    var array-int-2 a := [1.5, 2.5];
+}

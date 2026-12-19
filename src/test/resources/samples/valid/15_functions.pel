@@ -1,0 +1,27 @@
+// functions returning int, real and bool, function calls inside expressions
+Program FunctionDemo;
+Functions {
+    add(a: int, b: int): int {
+        return +(a, b);
+    }
+
+    average(a: real, b: real): real {
+        var real sum := +(a, b);
+        return /(sum, 2.0);
+    }
+
+    isEven(n: int): bool {
+        return =(%(n, 2), 0);
+    }
+
+    max3(a: int, b: int, c: int): int {
+        return ?(>(a, b), ?(>(a, c), a, c), ?(>(b, c), b, c));
+    }
+}
+Code {
+    writeln(add(2, 3));
+    writeln(average(1.5, 2.5));
+    writeln(isEven(4));
+    writeln(max3(4, 9, 1));
+    writeln(add(add(1, 2), add(3, 4)));
+}

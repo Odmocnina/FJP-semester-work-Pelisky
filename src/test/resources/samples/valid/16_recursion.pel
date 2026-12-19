@@ -1,0 +1,13 @@
+// recursive function: factorial
+Program Recursion;
+Functions {
+    factorial(n: int): int {
+        if (<=(n, 1)) then {
+            return 1;
+        }
+        return *(n, factorial(-(n, 1)));
+    }
+}
+Code {
+    writeln(factorial(5));    // 120
+}

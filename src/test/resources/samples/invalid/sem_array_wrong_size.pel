@@ -1,0 +1,5 @@
+// array literal has a different size than the declared array
+Program ArrayWrongSize;
+Code {
+    var array-int-3 a := [1, 2];
+}

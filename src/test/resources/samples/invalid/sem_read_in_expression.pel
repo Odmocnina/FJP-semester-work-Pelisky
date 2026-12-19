@@ -1,0 +1,5 @@
+// read() can only be the whole right side of an assignment
+Program ReadInExpression;
+Code {
+    var int a := +(read(), 1);
+}

@@ -1,0 +1,9 @@
+// until-repeat loop: checks the condition first
+Program UntilRepeatLoop;
+Code {
+    var int i := 3;
+    until (=(i, 0)) repeat {
+        writeln(i);
+        i := -(i, 1);
+    }
+}

@@ -1,0 +1,5 @@
+// string variables are not supported
+Program StringVariable;
+Code {
+    var str s;
+}

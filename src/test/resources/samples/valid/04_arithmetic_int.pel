@@ -1,0 +1,13 @@
+// all arithmetic operators with integers (prefix notation)
+Program ArithmeticInt;
+Code {
+    var int a := 17;
+    var int b := 5;
+
+    writeln(+(a, b));     // 22
+    writeln(-(a, b));     // 12
+    writeln(*(a, b));     // 85
+    writeln(/(a, b));     // 3
+    writeln(%(a, b));     // 2
+    writeln(+(*(a, 2), -(b, 1)));   // nested: 38
+}

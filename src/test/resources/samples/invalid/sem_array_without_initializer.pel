@@ -1,0 +1,5 @@
+// arrays have to be initialized with an array literal
+Program ArrayNoInit;
+Code {
+    var array-int-3 a;
+}

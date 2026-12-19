@@ -1,0 +1,9 @@
+// while loop: prints 0 1 2 3 4
+Program WhileLoop;
+Code {
+    var int i := 0;
+    while (<(i, 5)) do {
+        writeln(i);
+        i := +(i, 1);
+    }
+}

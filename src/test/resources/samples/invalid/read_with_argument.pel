@@ -1,0 +1,4 @@
+Program ReadWithArgument;
+Code {
+    var int a := read(5);
+}

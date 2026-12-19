@@ -1,0 +1,6 @@
+// bool assigned to an int variable
+Program TypeMismatchAssign;
+Code {
+    var int a := 1;
+    a := true;
+}

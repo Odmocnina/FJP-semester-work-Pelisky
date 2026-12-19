@@ -1,0 +1,5 @@
+// use of a variable that was never declared
+Program UnknownInExpression;
+Code {
+    var int a := +(b, 1);
+}

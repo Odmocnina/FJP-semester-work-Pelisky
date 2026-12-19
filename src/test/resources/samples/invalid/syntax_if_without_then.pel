@@ -1,0 +1,8 @@
+// 'if' needs 'then'
+Program IfWithoutThen;
+Code {
+    var int a := 1;
+    if (=(a, 1)) {
+        writeln(a);
+    }
+}

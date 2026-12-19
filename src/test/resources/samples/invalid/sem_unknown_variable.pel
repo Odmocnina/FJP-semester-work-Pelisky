@@ -1,0 +1,5 @@
+// assignment to a variable that was never declared
+Program UnknownVariable;
+Code {
+    x := 5;
+}

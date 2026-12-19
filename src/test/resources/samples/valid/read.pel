@@ -1,0 +1,10 @@
+Program ReadTest;
+Code {
+    var int a := read();
+    var real r;
+    r := read();
+    var bool b := read();
+    writeln(+(a, 1));
+    writeln(r);
+    writeln(b);
+}

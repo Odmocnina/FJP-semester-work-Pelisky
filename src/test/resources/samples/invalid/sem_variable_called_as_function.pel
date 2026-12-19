@@ -1,0 +1,6 @@
+// a variable is not a procedure
+Program VariableCalled;
+Code {
+    var int a := 1;
+    a();
+}

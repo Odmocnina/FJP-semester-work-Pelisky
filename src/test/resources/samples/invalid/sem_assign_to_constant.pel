@@ -1,0 +1,8 @@
+// constants can't be changed
+Program AssignToConstant;
+Const {
+    int MAX := 10;
+}
+Code {
+    MAX := 5;
+}

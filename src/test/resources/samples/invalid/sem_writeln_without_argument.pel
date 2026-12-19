@@ -1,0 +1,5 @@
+// writeln needs exactly one argument
+Program WritelnNoArgument;
+Code {
+    writeln();
+}

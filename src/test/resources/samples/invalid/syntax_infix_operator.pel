@@ -1,0 +1,5 @@
+// operators are prefix: +(1, 2), not 1 + 2
+Program InfixOperator;
+Code {
+    var int a := 1 + 2;
+}

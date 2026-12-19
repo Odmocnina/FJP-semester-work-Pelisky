@@ -1,0 +1,15 @@
+// unary minus and the ternary operator ?(condition, ifTrue, ifFalse)
+Program UnaryMinusTernary;
+Code {
+    var int a := 4;
+    var int b := 9;
+    var int neg := -a;
+    var real negReal := -2.5;
+    var int max := ?(>(a, b), a, b);
+    var bool chosen := ?(<(a, b), true, false);
+
+    writeln(neg);         // -4
+    writeln(negReal);     // -2.500
+    writeln(max);         // 9
+    writeln(chosen);      // true
+}

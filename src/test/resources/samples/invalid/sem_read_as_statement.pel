@@ -1,0 +1,5 @@
+// read() has to be assigned somewhere
+Program ReadAsStatement;
+Code {
+    read();
+}
