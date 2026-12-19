@@ -46,6 +46,9 @@ public class SemanticHelper {
             Symbol s = SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(SymbolTable.GLOBAL_SCOPE, a.name);
             return isCompileTimeConstant(a.offset) && s != null && s.stype() == Symbol.SymbolType.CONSTANT;
         }
+        if (node instanceof ArrayLiteralNode a) {
+            return a.elements.stream().allMatch(SemanticHelper::isCompileTimeConstant);
+        }
         if (node instanceof IdentificationNode id) {
             Symbol s = SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(SymbolTable.GLOBAL_SCOPE, id.name);
             return s != null && s.stype() == Symbol.SymbolType.CONSTANT;
