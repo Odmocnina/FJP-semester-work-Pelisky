@@ -10,5 +10,5 @@ Functions {
 }
 
 Code {
-	var real a := *(0.5, 2.0);
+	var real a := /(2.0, 0.5, 2.0);
 }

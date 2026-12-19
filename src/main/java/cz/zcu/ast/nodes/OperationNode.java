@@ -8,6 +8,7 @@ import cz.zcu.exceptions.InvalidNumberOfParameters;
 import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
+import cz.zcu.utils.Constants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -142,13 +143,24 @@ public class OperationNode implements IAstNodeExpression {
             // For X operands, we need X-1 binary operations
             // interleave so intuitive ordering of operations is preserved
             instructions.addAll(operands.getFirst().generate(tableOfCurrentScope));
-            for (int i = 1; i < operands.size(); i++) {
+            // real division needs the first argument to be multiplied by the precision
+            if (operator.equals("/") && getExpressionResultType() == Symbol.VarType.REAL) {
+                instructions.add(new LitInstruction(Constants.REAL_NUMBERS_SCALE));
+                instructions.add(new OperationInstruction(OperationPar.OPS.MUL));
+            }
+            instructions.addAll(operands.get(1).generate(tableOfCurrentScope));
+            instructions.add(opin);
+            for (int i = 2; i < operands.size(); i++) {
+                if (operator.equals("/") && getExpressionResultType() == Symbol.VarType.REAL) {
+                    instructions.add(new LitInstruction(Constants.REAL_NUMBERS_SCALE));
+                    instructions.add(new OperationInstruction(OperationPar.OPS.MUL));
+                }
                 instructions.addAll(operands.get(i).generate(tableOfCurrentScope));
         		instructions.add(opin);
             }
             // After mutliplication of reals, the result must be divided by the number of operands times the precision
             if (operator.equals("*") && getExpressionResultType() == Symbol.VarType.REAL) {
-                instructions.add(new LitInstruction((int) Math.pow(100, this.operands.size())));
+                instructions.add(new LitInstruction((int) Math.pow(Constants.REAL_NUMBERS_SCALE, this.operands.size())));
                 instructions.add(new OperationInstruction(OperationPar.OPS.DIV));
             }
         }
