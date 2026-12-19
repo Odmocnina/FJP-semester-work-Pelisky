@@ -3,6 +3,7 @@ package cz.zcu.ast.nodes;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.StoreInstruction;
 import cz.zcu.exceptions.ConstantAssign;
+import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.exceptions.UnknownSymbol;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
@@ -64,7 +65,11 @@ public class AssignNode implements IAstNode {
         // check the validity of expression on the right side of the assignment
         expression.analyze(tableOfCurrentScope);
 
-        // TODO: check that the expression has the correct type
+        Symbol.VarType expected = symbol.vtype();
+        Symbol.VarType actual = expression.getExpressionResultType();
+        if (expected != actual) {
+            throw new TypeMismatch(expected.name(), actual.name());
+        }
     }
 
     /**

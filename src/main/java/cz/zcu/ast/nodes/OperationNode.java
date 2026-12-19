@@ -179,7 +179,7 @@ public class OperationNode implements IAstNodeExpression {
 	public Symbol.VarType getExpressionResultType() {
 		return switch (operator) {
 			// should already be analyzed and checked that all values are the same
-			case "+", "-", "*", "/" -> operands.getFirst().getExpressionResultType(); // int or real
+			case "+", "-", "*", "/", "%" -> operands.getFirst().getExpressionResultType(); // int or real
 			case "<", ">", "<=", ">=", "!=", "=", "&", "|", "!" -> Symbol.VarType.BOOL;
 			default -> throw new RuntimeException("Unknown operator: " + operator);
 		};

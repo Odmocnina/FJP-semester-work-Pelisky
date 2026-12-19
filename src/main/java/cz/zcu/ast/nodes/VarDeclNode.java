@@ -125,6 +125,11 @@ public class VarDeclNode implements IAstNode {
             } else if (this.type.startsWith("str")) {
                 throw new StringVariableException();
             } else {
+                Symbol.VarType declared = Symbol.VarType.valueOf(this.type.toUpperCase());
+                // the initial value has to have the same type as the variable
+                if (this.expression != null && this.expression.getExpressionResultType() != declared) {
+                    throw new TypeMismatch(declared.name(), this.expression.getExpressionResultType().name());
+                }
                 SymbolTable.SYMBOL_TABLE.putSymbol(tableOfCurrentScope, new Symbol(this.name, Symbol.SymbolType.VARIABLE, Symbol.VarType.valueOf(this.type.toUpperCase()), tableOfCurrentScope.getLocalVariableCount() + 3));
             }
         } catch (IllegalArgumentException e) {
