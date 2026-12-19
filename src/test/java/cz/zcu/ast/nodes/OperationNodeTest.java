@@ -60,13 +60,11 @@ class OperationNodeTest {
         assertEquals(5, op("+", new IntegerNode(2), new IntegerNode(3)).getResult().integer());
     }
 
-    @org.junit.jupiter.api.Disabled("bug: real multiplication divides by SCALE^n instead of SCALE^(n-1), prints 0.006")
     @Test
     void realMultiplication() {
         assertEquals("6.000\n", TestCompiler.run(TestCompiler.program("writeln(*(2.0, 3.0));")));
     }
 
-    @org.junit.jupiter.api.Disabled("bug: getResult compares ints as reals for comparison operators")
     @Test
     void constantFoldingOfComparison() throws Exception {
         var less = op("<", new IntegerNode(1), new IntegerNode(2));

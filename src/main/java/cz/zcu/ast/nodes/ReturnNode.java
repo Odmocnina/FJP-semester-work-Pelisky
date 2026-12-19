@@ -1,8 +1,10 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
+import cz.zcu.codegen.instructions.RetInstruction;
 import cz.zcu.codegen.instructions.StoreInstruction;
 import cz.zcu.exceptions.MisplacedReturnException;
+import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
@@ -28,6 +30,14 @@ public class ReturnNode implements IAstNode {
         if (retsym.stype() != Symbol.SymbolType.VARIABLE) {
             throw new RuntimeException("The 'return' symbol for returning a value from a function was not a variable somehow???");
         }
+
+        // analyze the returned expression (variables in it get their symbols, types are checked)
+        this.expression.analyze(scope);
+
+        // the returned value has to have the return type of the function
+        if (this.expression.getExpressionResultType() != retsym.vtype()) {
+            throw new TypeMismatch(retsym.vtype().name(), this.expression.getExpressionResultType().name());
+        }
     }
 
     @Override
@@ -35,6 +45,7 @@ public class ReturnNode implements IAstNode {
         var ret = SymbolTable.SYMBOL_TABLE.getSymbol(scope, "return");
         var instr = new ArrayList<>(this.expression.generate(scope));
         instr.add(new StoreInstruction(ret.level(), ret.address()));
+        instr.add(new RetInstruction()); // this is so that recursion doesn't cycle
         return instr;
     }
 }

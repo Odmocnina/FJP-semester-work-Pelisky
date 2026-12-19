@@ -168,7 +168,8 @@ public class OperationNode implements IAstNodeExpression {
 			}
 			// After mutliplication of reals, the result must be divided by the number of operands times the precision
 			if (operator.equals("*") && getExpressionResultType() == Symbol.VarType.REAL) {
-				instructions.add(new LitInstruction((int) Math.pow(Constants.REAL_NUMBERS_SCALE, this.operands.size())));
+				instructions.add(
+						new LitInstruction((int) Math.pow(Constants.REAL_NUMBERS_SCALE, this.operands.size() - 1)));
 				instructions.add(new OperationInstruction(OperationPar.OPS.DIV));
 			}
 		}

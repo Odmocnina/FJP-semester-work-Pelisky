@@ -42,7 +42,6 @@ class FuncDeclNodeTest {
                 + name + "(x: int): int {\nvar int y := +(x, 1);\nreturn y;\n}\n}\nCode {\nwriteln(" + name + "(4));\n}\n"));
     }
 
-    @org.junit.jupiter.api.Disabled("bug: ReturnNode.analyze doesn't analyze its expression -> NullPointerException")
     @Test
     void returnWithExpression() {
         String name = TestCompiler.unique("f");

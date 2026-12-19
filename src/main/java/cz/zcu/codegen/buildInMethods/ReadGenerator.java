@@ -29,7 +29,7 @@ public final class ReadGenerator {
     public static final Label HALT_LABEL = Label.addLabel("halt");
 
     /** address of the halt routine, CodeGenerator places it right after "INT 0 3" and "JMP 0 @program_start" **/
-    public static final int HALT_ADDRESS = 2;
+    public static final int HALT_ADDRESS = 1;
 
     /** offset of the return address (PC) in the header of a stack frame (SB = 0, DB = 1, PC = 2) **/
     private static final int FRAME_RETURN_PC = 2;

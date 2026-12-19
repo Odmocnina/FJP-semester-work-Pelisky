@@ -1,5 +1,16 @@
-// real used to initialize an int variable
-Program TypeMismatchDeclaration;
+Program HelloWorld;
+
+Const {
+	int f := +(2, -(10, 2), *(2, +(1, 1)));
+}
+
+Procedures {
+}
+
+Functions {
+}
+
 Code {
-    var int a := +(1, true);
+	var int a := f;
+	writeln(a);
 }

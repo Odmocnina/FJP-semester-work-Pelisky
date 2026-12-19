@@ -25,7 +25,6 @@ class ForNodeTest {
                 "for (i : 0 -> 2.5) do {\n}")));
     }
 
-    @org.junit.jupiter.api.Disabled("bug: iterator shares the address with the writeln temporaries, the loop never ends")
     @Test
     void writelnInsideLoop() {
         assertEquals("0\n1\n2\n", TestCompiler.run(TestCompiler.program("for (i : 0 -> 3) do {\nwriteln(i);\n}")));

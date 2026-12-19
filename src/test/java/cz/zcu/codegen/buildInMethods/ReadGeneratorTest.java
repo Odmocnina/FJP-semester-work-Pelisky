@@ -43,7 +43,6 @@ class ReadGeneratorTest {
         assertInstanceOf(RetInstruction.class, code.getLast());
     }
 
-    @org.junit.jupiter.api.Disabled("bug: halt routine starts at address 1 but HALT_ADDRESS is 2, main continues after an error in a nested procedure")
     @Test
     void invalidInputInNestedProcedure() {
         String inner = TestCompiler.unique("inner");
