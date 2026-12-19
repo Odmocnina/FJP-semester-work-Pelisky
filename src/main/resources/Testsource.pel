@@ -1,9 +1,7 @@
 Program HelloWorld;
 
 Const {
-	str d := .("ABC", "DEF", .("X", "Y"));
-	array-int-5 z := [7, 2, 3, 4, 5, 4];
-	int f := d[z[0]];
+	int f := +(2, -(10, 2), *(2, +(1, 1)));
 }
 
 Procedures {
@@ -14,5 +12,4 @@ Functions {
 
 Code {
 	var int a := f;
-	WriteLn(a);
 }
