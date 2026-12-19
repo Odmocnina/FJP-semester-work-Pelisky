@@ -5,6 +5,7 @@ import cz.zcu.exceptions.NotConstexprException;
 import cz.zcu.exceptions.VariableRedeclaration;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
+import cz.zcu.utils.ArrayType;
 import cz.zcu.utils.SemanticHelper;
 
 import java.util.List;
@@ -83,8 +84,14 @@ public class ConstDeclNode implements IAstNode {
         } catch (NotConstexprException e) {
             resexpression = this.expression;
         } finally {
-            SymbolTable.SYMBOL_TABLE.putSymbol(globalScope,
-                    new Symbol(this.name, Symbol.SymbolType.CONSTANT, Symbol.VarType.valueOf(this.type.toUpperCase()), -1, resexpression));
+            if (this.type.startsWith("array")) {
+                var info = ArrayType.ParseType(this.type);
+                SymbolTable.SYMBOL_TABLE.putSymbol(globalScope,
+                        new Symbol(this.name, Symbol.SymbolType.CONSTANT, info.type(), -1, resexpression));
+            } else {
+                SymbolTable.SYMBOL_TABLE.putSymbol(globalScope,
+                        new Symbol(this.name, Symbol.SymbolType.CONSTANT, Symbol.VarType.valueOf(this.type.toUpperCase()), -1, resexpression));
+            }
         }
     }
 

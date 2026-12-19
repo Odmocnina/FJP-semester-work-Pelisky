@@ -1,8 +1,9 @@
 Program HelloWorld;
 
 Const {
-	str c := "ASDASD";
-	int d := c[0];
+	str d := .("ABC", "DEF", .("X", "Y"));
+	array-int-5 z := [7, 2, 3, 4, 5, 4];
+	int f := d[z[0]];
 }
 
 Procedures {
@@ -12,5 +13,6 @@ Functions {
 }
 
 Code {
-	var bool a := d;
+	var int a := f;
+	WriteLn(a);
 }
