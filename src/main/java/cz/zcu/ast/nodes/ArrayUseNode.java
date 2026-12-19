@@ -23,12 +23,12 @@ public class ArrayUseNode implements IAstNodeExpression {
 	/**
 	 * Expression used to index into the array
 	 */
-	private IAstNodeExpression offset;
+	public IAstNodeExpression offset;
 
 	/**
 	 * Name of the array being referenced
 	 */
-	private String name;
+	public String name;
 
 	/**
 	 * So we can satisfy {@link getExpressionResultType} without needing to add the scope
@@ -87,8 +87,8 @@ public class ArrayUseNode implements IAstNodeExpression {
 				if (!SemanticHelper.isCompileTimeConstant(offset)) {
 					throw new NotImplemented("String dereferences with non-compile-time-constants (copy the string to an array)");
 				} else {
-					// actually TODO
-					throw new NotImplemented("String dereferences with compile-time-constants");
+					int realoff = offset.getResult().integer();
+					return ((StringNode) s.value()).getElements().get(realoff).generate(tableOfCurrentScope);
 				}
 			}
 		}

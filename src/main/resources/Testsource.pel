@@ -1,7 +1,8 @@
 Program HelloWorld;
 
 Const {
-	bool c := ?(false, 1, 2);
+	str c := "ASDASD";
+	int d := c[0];
 }
 
 Procedures {
@@ -11,5 +12,5 @@ Functions {
 }
 
 Code {
-	var bool a := c;
+	var bool a := d;
 }

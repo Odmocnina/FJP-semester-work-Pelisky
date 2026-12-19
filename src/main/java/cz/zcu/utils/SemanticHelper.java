@@ -37,10 +37,14 @@ public class SemanticHelper {
             return isCompileTimeConstant(u.expression);
         }
         if (node instanceof OperationNode o) {
-            return o.operands.stream().allMatch(operand -> isCompileTimeConstant(operand));
+            return o.operands.stream().allMatch(SemanticHelper::isCompileTimeConstant);
         }
         if (node instanceof TernaryNode o) {
             return isCompileTimeConstant(o.condition) && isCompileTimeConstant(o.falseExpr) && isCompileTimeConstant(o.trueExpr);
+        }
+        if (node instanceof ArrayUseNode a) {
+            Symbol s = SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(SymbolTable.GLOBAL_SCOPE, a.name);
+            return isCompileTimeConstant(a.offset) && s != null && s.stype() == Symbol.SymbolType.CONSTANT;
         }
         if (node instanceof IdentificationNode id) {
             Symbol s = SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(SymbolTable.GLOBAL_SCOPE, id.name);
