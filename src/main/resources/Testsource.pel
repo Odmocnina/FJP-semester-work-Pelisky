@@ -1,7 +1,7 @@
 Program HelloWorld;
 
 Const {
-	int c := -4;
+	bool c := ?(false, 1, 2);
 }
 
 Procedures {
@@ -11,5 +11,5 @@ Functions {
 }
 
 Code {
-	var int a := c;
+	var bool a := c;
 }
