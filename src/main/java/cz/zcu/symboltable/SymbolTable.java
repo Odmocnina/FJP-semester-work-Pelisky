@@ -1,6 +1,7 @@
 package cz.zcu.symboltable;
 
 import cz.zcu.ast.nodes.IntegerNode;
+import cz.zcu.ast.nodes.BlockNode;
 
 import java.util.*;
 
@@ -16,6 +17,10 @@ public class SymbolTable {
 	// a pak teprve muzeme jednoznacne identifikovat, ktery symbol chceme
 	// TODO: mozna bychom se mohli vykaslat na tuhle toplevel mapu a rovnou presunout mapy dovnitr tridy Scope?
 	private final Map<Scope, Map<String, Symbol>> symbolTable = new HashMap<>();
+
+	/** address of the first local variable in a stack frame: 3 slots of the frame header (SB, DB, PC), then the
+	 *  temporary slots of the built-in functions (read, writeln), only after them the variables **/
+	public static final int FIRST_VARIABLE_ADDRESS = 3 + BlockNode.BUILTIN_TEMP_VARS_COUNT;
 
 	/** beginning scope, its global **/
 	private Scope currentScope = GLOBAL_SCOPE;
@@ -191,7 +196,9 @@ public class SymbolTable {
 	 */
 	public Symbol putLocalVariable(Scope scope, String name, Symbol.VarType type) {
 		// +3 because of reserved pointers
-		var res = new Symbol(name, Symbol.SymbolType.VARIABLE, type,scope.getLocalVariableCount() + 3);
+	//	var res = new Symbol(name, Symbol.SymbolType.VARIABLE, type,scope.getLocalVariableCount() + 3);
+		var res = new Symbol(name, Symbol.SymbolType.VARIABLE, type,
+				scope.getLocalVariableCount() + FIRST_VARIABLE_ADDRESS);
 		this.symbolTable.get(scope).put(name, res);
 		return res;
 	}

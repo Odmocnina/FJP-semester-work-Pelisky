@@ -124,6 +124,9 @@ public class ForNode implements IAstNode {
 		// always jump to start after first init since that's where the check for ending the loop is
 		instr.add(new JumpInstruction(startlabl.getPar()));
 
+		// free the iterator and the end value
+		instr.add(new IntInstruction(-2));
+
 		instr.add(endlab);
 
         return instr;

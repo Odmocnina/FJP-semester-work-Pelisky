@@ -1,16 +1,6 @@
-Program HelloWorld;
-
-Const {
-	int f := +(2, -(10, 2), *(2, +(1, 1)));
-}
-
-Procedures {
-}
-
-Functions {
-}
-
+Program ForW;
 Code {
-	var int a := f;
-	writeln(a);
+    for (i : 0 -> 3) do {
+        writeln(i);
+    }
 }

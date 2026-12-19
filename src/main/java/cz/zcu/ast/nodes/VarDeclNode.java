@@ -117,7 +117,9 @@ public class VarDeclNode implements IAstNode {
                         throw new TypeMismatch(exptype.name(), arr.getExpressionResultType().name());
                     }
                     SymbolTable.SYMBOL_TABLE.putSymbol(tableOfCurrentScope,
-                            new Symbol(this.name, Symbol.SymbolType.ARRAY, Symbol.VarType.valueOf(parts[1].toUpperCase()), tableOfCurrentScope.getLocalVariableCount() + 3,
+                            new Symbol(this.name, Symbol.SymbolType.ARRAY, Symbol.VarType.valueOf(parts[1].toUpperCase()),
+                                    tableOfCurrentScope.getLocalVariableCount()
+                                            + SymbolTable.FIRST_VARIABLE_ADDRESS,
                                     new IntegerNode(expsize)));
                 } else {
                     throw new InvalidInitializerException("Arrays can only be initialized with array or string literals");
@@ -130,7 +132,9 @@ public class VarDeclNode implements IAstNode {
                 if (this.expression != null && this.expression.getExpressionResultType() != declared) {
                     throw new TypeMismatch(declared.name(), this.expression.getExpressionResultType().name());
                 }
-                SymbolTable.SYMBOL_TABLE.putSymbol(tableOfCurrentScope, new Symbol(this.name, Symbol.SymbolType.VARIABLE, Symbol.VarType.valueOf(this.type.toUpperCase()), tableOfCurrentScope.getLocalVariableCount() + 3));
+                SymbolTable.SYMBOL_TABLE.putSymbol(tableOfCurrentScope, new Symbol(this.name,
+                        Symbol.SymbolType.VARIABLE, Symbol.VarType.valueOf(this.type.toUpperCase()),
+                        tableOfCurrentScope.getLocalVariableCount() + SymbolTable.FIRST_VARIABLE_ADDRESS));
             }
         } catch (IllegalArgumentException e) {
             throw new UnknownType(this.name, this.type);

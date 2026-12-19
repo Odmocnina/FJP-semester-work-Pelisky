@@ -28,7 +28,7 @@ class IdentificationNodeTest {
         var id = new IdentificationNode("x");
         id.analyze(scope);
         assertEquals(Symbol.VarType.REAL, id.getExpressionResultType());
-        assertEquals("LOD 0 3\n", TestCompiler.emit(id.generate(scope)));
+        assertEquals("LOD 0 " + SymbolTable.FIRST_VARIABLE_ADDRESS + "\n", TestCompiler.emit(id.generate(scope)));
     }
 
     @Test

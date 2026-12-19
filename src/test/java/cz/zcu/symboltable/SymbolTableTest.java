@@ -31,8 +31,9 @@ class SymbolTableTest {
     @Test
     void addressesOfVariables() {
         var scope = TestCompiler.freshScope();
-        assertEquals(3, TABLE.putLocalVariable(scope, "a", Symbol.VarType.INT).address());
-        assertEquals(4, TABLE.putLocalVariable(scope, "b", Symbol.VarType.INT).address());
+        int first = SymbolTable.FIRST_VARIABLE_ADDRESS;
+        assertEquals(first, TABLE.putLocalVariable(scope, "a", Symbol.VarType.INT).address());
+        assertEquals(first + 1, TABLE.putLocalVariable(scope, "b", Symbol.VarType.INT).address());
         assertEquals(-1, TABLE.putParameter(scope, "p", Symbol.VarType.INT, -1).address());
         assertEquals(2, scope.getLocalVariableCount());
     }

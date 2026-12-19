@@ -25,7 +25,7 @@ class VarDeclNodeTest {
         var symbol = SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(scope, "r");
         assertEquals(Symbol.SymbolType.VARIABLE, symbol.stype());
         assertEquals(Symbol.VarType.REAL, symbol.vtype());
-        assertEquals(3, symbol.address());
+        assertEquals(SymbolTable.FIRST_VARIABLE_ADDRESS, symbol.address());
     }
 
     @Test

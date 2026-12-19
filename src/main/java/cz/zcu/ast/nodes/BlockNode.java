@@ -118,7 +118,7 @@ public class BlockNode implements IAstNode {
         int allocated = nodecls + temps;
         int savedTempAddress = frameTempAddress;
         if (frameRoot) {
-            frameTempAddress = 3 + nodecls; // first free address after SB, DB, PC and declared variables
+            frameTempAddress = 3; // first free address after SB, DB, PC, declared variables are after
         }
 
         // allocate the nodecls and the WriteLn temporaries if we are in the outermost block of a frame
