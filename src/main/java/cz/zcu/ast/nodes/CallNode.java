@@ -1,5 +1,6 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.codegen.buildInMethods.ReadGenerator;
 import cz.zcu.codegen.buildInMethods.WriteLnGenerator;
 import cz.zcu.codegen.instructions.*;
 import cz.zcu.exceptions.IncorrectNumberOfAruguments;
@@ -7,6 +8,7 @@ import cz.zcu.exceptions.TypeMismatch;
 import cz.zcu.exceptions.UnknownSymbol;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
+import cz.zcu.utils.Constants;
 import cz.zcu.utils.SemanticHelper;
 
 import java.util.ArrayList;
@@ -26,6 +28,12 @@ public class CallNode implements IAstNodeExpression {
 
     /** the list of arguments passed to the function or procedure **/
     public List<IAstNodeExpression> arguments;
+
+    /**
+     * type that read() should read, read() itself doesn't know it, it is set by the assignment / declaration
+     * it is used in (the type of the target variable), unused for other calls
+     **/
+    private Symbol.VarType readTargetType;
 
     /**
      * Creates a new call node with the given identifier name and list of arguments.
@@ -48,11 +56,27 @@ public class CallNode implements IAstNodeExpression {
     public void analyze(SymbolTable.Scope scope) throws Exception {
         // in case of build in functions - WriteLn, ReadLn
         if (SemanticHelper.isBuiltIn(this.identifierName)) {
-            if (arguments.size() != 1) {
-                throw new IncorrectNumberOfAruguments("'" + identifierName + "' expects 1 argument, got " + arguments.size());
+            if (isRead()) {
+                if (arguments.size() != 0) {
+                    throw new IncorrectNumberOfAruguments("'" + identifierName + "' expects 0 argument, got " + arguments.size());
+                }
+                // read() has no arguments to analyze, it only needs the type set by the assignment / declaration
+                if (readTargetType == null) {
+                    throw new Exception("'" + identifierName + "()' can only be used as the right side of an assignment or declaration");
+                }
+                // only these types can be read (same as the ones WriteLn can print)
+                if (readTargetType != Symbol.VarType.INT && readTargetType != Symbol.VarType.REAL
+                        && readTargetType != Symbol.VarType.BOOL) {
+                    throw new Exception("'" + identifierName + "()' cannot read a value of type " + readTargetType.name());
+                }
+                return;
+            } else {
+                if (arguments.size() != 1) {
+                    throw new IncorrectNumberOfAruguments("'" + identifierName + "' expects 1 argument, got " + arguments.size());
+                }
+                arguments.getFirst().analyze(scope);
+                return;
             }
-            arguments.getFirst().analyze(scope);
-            return;
         }
 
         Symbol symbol = SymbolTable.SYMBOL_TABLE.getSymbol(SymbolTable.GLOBAL_SCOPE, this.identifierName);
@@ -95,6 +119,24 @@ public class CallNode implements IAstNodeExpression {
     }
 
     /**
+     * Returns true if this is a call of the built-in read() function.
+     *
+     * @return true for read()
+     **/
+    public boolean isRead() {
+        return Constants.READ_PROC.equals(this.identifierName);
+    }
+
+    /**
+     * Sets the type read() should read, called by AssignNode / VarDeclNode before analyze().
+     *
+     * @param readTargetType type of the variable the read value is assigned to
+     **/
+    public void setReadTargetType(Symbol.VarType readTargetType) {
+        this.readTargetType = readTargetType;
+    }
+
+    /**
      * Generates code for the call node by generating code for its arguments.
      *
      * @param scope the current scope for code generation
@@ -105,9 +147,12 @@ public class CallNode implements IAstNodeExpression {
         ArrayList<Instruction<? extends Instruction.Par>> instr = new ArrayList<>();
         // in case of build in functions - WriteLn, ReadLn
         if (SemanticHelper.isBuiltIn(this.identifierName)) {
-            // to do - give a branch for read
-            instr.addAll(WriteLnGenerator.generateWriteLn(arguments.getFirst(), scope,
-                    BlockNode.getFrameTempAddress()));
+            if (!isRead()) {
+                instr.addAll(WriteLnGenerator.generateWriteLn(arguments.getFirst(), scope,
+                        BlockNode.getFrameTempAddress()));
+            } else {
+                instr.addAll(ReadGenerator.generateRead(this, BlockNode.getFrameTempAddress()));
+            }
             return instr;
         }
 
@@ -137,8 +182,16 @@ public class CallNode implements IAstNodeExpression {
         }
     }
 
+    /**
+     * Returns the type of the expression. Also returns the type that the code should read when using read func.
+     *
+     * @return type of the expression
+     */
     @Override
     public Symbol.VarType getExpressionResultType() {
+        if (isRead()) {
+            return readTargetType;
+        }
         return SymbolTable.SYMBOL_TABLE.getSymbol(this.identifierName).vtype();
     }
 }

@@ -1,6 +1,7 @@
 package cz.zcu.ast.nodes;
 
 // this is for the tmp variables used in WriteLn
+import cz.zcu.codegen.buildInMethods.ReadGenerator;
 import cz.zcu.codegen.buildInMethods.WriteLnGenerator;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.IntInstruction;
@@ -32,6 +33,9 @@ public class BlockNode implements IAstNode {
 
     /** address of the slots for built-in temporaries reserved by the outermost block of the current frame **/
     private static int frameTempAddress = -1;
+
+    public static final int BUILTIN_TEMP_VARS_COUNT = Math.max(WriteLnGenerator.TEMP_VARS_COUNT,
+                                                                ReadGenerator.TEMP_VARS_COUNT);
 
     /**
      * Returns the address from which the outermost block of the current frame reserved, used by the WriteLn
@@ -108,9 +112,9 @@ public class BlockNode implements IAstNode {
         // check if we are in the outermost block of a frame (program/procedure body)
         boolean frameRoot = generateDepth == 0;
         // if we are, then we need to reserve space for WriteLn temporaries, otherwise not
-        // if the block isn't of the writeln instruction, then the INT is still +2 bigger but that hopefully shouldn't
-        // be a problem
-        int temps = frameRoot ? WriteLnGenerator.TEMP_VARS_COUNT : 0;
+        // if the block isn't of the writeln instruction, then the INT is still +5 bigger but that hopefully shouldn't
+        // be a problem, since its always freed at the end
+        int temps = frameRoot ? BUILTIN_TEMP_VARS_COUNT : 0;
         int allocated = nodecls + temps;
         int savedTempAddress = frameTempAddress;
         if (frameRoot) {

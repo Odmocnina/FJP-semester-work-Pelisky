@@ -43,6 +43,8 @@ public final class ReadGenerator {
                                                                             int startAddress) {
 
         List<Instruction<? extends Instruction.Par>> code = new ArrayList<>();
+
+        // adresses for temporary values used
         int c = startAddress;          // last read character
         int result = startAddress + 1; // accumulated (integer part of the) value
         int neg = startAddress + 2;    // 1 if the number started with '-'
@@ -54,7 +56,7 @@ public final class ReadGenerator {
 
         switch (target.getExpressionResultType()) {
             case INT -> {
-                readSign(code, c, neg);
+                readSign(code, c, neg); // read if It's negative or not
                 readDigits(code, c, result);
                 code.add(new LodInstruction(result));
                 applySign(code, neg);
@@ -183,12 +185,12 @@ public final class ReadGenerator {
 
         code.add(new LodInstruction(c));
         code.add(new LitInstruction('-'));
-        code.add(new OperationInstruction(OperationPar.OPS.EQU));
+        code.add(new OperationInstruction(OperationPar.OPS.EQU)); // if currently loaded char and - equal its negative
+        // if its not equal jump out of the part that solves negative number
         code.add(new CondJumpInstruction(new AddressPar(noSign)));  // c != '-' -> skip
-
         code.add(new LitInstruction(1));
         code.add(new StoreInstruction(0, neg));                     // neg = 1
-        readChar(code, c);
+        readChar(code, c); // read next char in the input
 
         code.add(new LabelInstruction(noSign));
     }
@@ -234,7 +236,7 @@ public final class ReadGenerator {
      * @param c     address of the variable with the current character
      * @param frac  address of the variable for the fractional part
      * @param pow   address of the variable for the current digit weight
-     * @param scale REAL_NUMBERS_SCALE
+     * @param scale REAL_NUMBERS_SCALE constant
      **/
     private static void readFraction(List<Instruction<? extends Instruction.Par>> code, int c, int frac,
                                      int pow, int scale) {
@@ -246,16 +248,17 @@ public final class ReadGenerator {
 
         code.add(new LodInstruction(c));
         code.add(new LitInstruction('.'));
-        code.add(new OperationInstruction(OperationPar.OPS.EQU));
-        code.add(new CondJumpInstruction(new AddressPar(end)));     // no '.' -> no fractional part
+        code.add(new OperationInstruction(OperationPar.OPS.EQU));     // load current char and look if its .
+        code.add(new CondJumpInstruction(new AddressPar(end)));     // no '.' -> no fractional part yet
 
         code.add(new LitInstruction(scale));
         code.add(new StoreInstruction(0, pow));                     // pow = scale
-        readChar(code, c);
+        readChar(code, c);   // read next char
 
+        // loop
         code.add(new LabelInstruction(loop));
         isDigit(code, c);
-        code.add(new CondJumpInstruction(new AddressPar(end)));
+        code.add(new CondJumpInstruction(new AddressPar(end))); // jump to the end if it's not digit
 
         code.add(new LodInstruction(pow));
         code.add(new LitInstruction(10));

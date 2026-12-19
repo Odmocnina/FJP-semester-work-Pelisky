@@ -1,20 +1,8 @@
-Program HelloWorld;
-
-Const {
-	str s := "ABC";
-	str s2 := "DEF";
-}
-
-Procedures {
-}
-
-Functions {
-}
-
+Program Test;
 Code {
-	var array-int-3 a := s;
-	var array-int-3 b := s2;
-	var array-int-6 c := .(65, 66, 67, 68, 69, 70);
-	WriteLn(c[2]);
-	WriteLn(c[3]);
+    var int a := read();
+    var real r;
+    r := read();
+    writeln(+(a, 1));
+    writeln(r);
 }

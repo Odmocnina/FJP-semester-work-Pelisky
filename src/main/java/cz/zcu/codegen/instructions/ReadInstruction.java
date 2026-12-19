@@ -8,6 +8,9 @@ package cz.zcu.codegen.instructions;
  ******************************************/
 public final class ReadInstruction extends Instruction {
 
+    /**
+     * Constructor for read instruction
+     **/
     public ReadInstruction() {
         super("REA", 0, new NumeralPar(0));
     }

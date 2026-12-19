@@ -56,6 +56,11 @@ public class AssignNode implements IAstNode {
             throw new ConstantAssign(this.identifierName);
         }
 
+        // is the assign is of read function then set the read type
+        if (expression instanceof CallNode call && call.isRead()) {
+            call.setReadTargetType(symbol.vtype());
+        }
+
         // check the validity of expression on the right side of the assignment
         expression.analyze(tableOfCurrentScope);
 

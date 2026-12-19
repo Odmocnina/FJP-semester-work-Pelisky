@@ -63,6 +63,17 @@ public class VarDeclNode implements IAstNode {
             throw new TakenIdentifier("Already taken identifier '" + this.name + "'");
         }
 
+        if (this.expression instanceof CallNode call && call.isRead()) {
+            if (this.type.startsWith("array")) {
+                throw new InvalidInitializerException("Arrays can only be initialized with array or string literals");
+            }
+            try {
+                call.setReadTargetType(Symbol.VarType.valueOf(this.type.toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                throw new UnknownType(this.name, this.type);
+            }
+        }
+
         // check if the expression is correct
         if (this.expression != null) {
             this.expression.analyze(tableOfCurrentScope);
