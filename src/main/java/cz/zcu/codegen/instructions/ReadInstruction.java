@@ -6,7 +6,7 @@ package cz.zcu.codegen.instructions;
  * @author Michael Hladky, Victor Verner
  * @version 1.0
  ******************************************/
-public final class ReadInstruction extends Instruction {
+public final class ReadInstruction extends Instruction<NumeralPar> {
 
     /**
      * Constructor for read instruction

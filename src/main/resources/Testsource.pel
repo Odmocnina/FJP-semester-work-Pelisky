@@ -1,8 +1,8 @@
 Program Test;
 Code {
-    var int a := read();
+    var int i := read();
     var real r;
     r := read();
-    writeln(+(a, 1));
+    writeln(i);
     writeln(r);
 }

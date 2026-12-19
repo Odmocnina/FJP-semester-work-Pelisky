@@ -2,10 +2,8 @@ package cz.zcu.codegen;
 
 import cz.zcu.ast.nodes.IAstNode;
 import cz.zcu.ast.nodes.ProgramNode;
-import cz.zcu.codegen.instructions.Instruction;
-import cz.zcu.codegen.instructions.IntInstruction;
-import cz.zcu.codegen.instructions.LabelInstruction;
-import cz.zcu.codegen.instructions.RetInstruction;
+import cz.zcu.codegen.buildInMethods.ReadGenerator;
+import cz.zcu.codegen.instructions.*;
 import cz.zcu.symboltable.SymbolTable;
 
 import org.apache.logging.log4j.LogManager;
@@ -52,6 +50,12 @@ public class CodeGenerator {
         logger.info("The symbol table looks like this: {}", SymbolTable.SYMBOL_TABLE);
 
 		var allInst = new ArrayList<Instruction<? extends Instruction.Par>>();
+		// halt routine for stopping the program when the user puts wrong input, it has to be at
+		// ReadGenerator.HALT_ADDRESS (2), so it goes right after these two instructions, the normal run jumps over it
+		Label programStart = Label.addLabel("program_start");
+		allInst.add(new JumpInstruction(new AddressPar(programStart)));     // address 1
+		allInst.addAll(ReadGenerator.generateHaltRoutine());                // address 2, 3, 4
+		allInst.add(new LabelInstruction(programStart));
 		allInst.add(new IntInstruction(3));
 		allInst.addAll(root.generate(SymbolTable.GLOBAL_SCOPE));   // process all code not just the code block
 		// main return
