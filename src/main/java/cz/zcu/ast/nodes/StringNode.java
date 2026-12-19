@@ -49,8 +49,7 @@ public class StringNode implements IAstNodeArrayLit {
 	}
 
 	/**
-	 * Generates code for the string node. Since a string node does not have any specific code generation requirements,
-	 * this method is empty.
+	 * Generates code for the string node.
 	 *
 	 * @param tableOfCurrentScope the current scope for code generation
 	 * @return List of instructions
@@ -80,7 +79,7 @@ public class StringNode implements IAstNodeArrayLit {
 
 	@Override
 	public Symbol.VarType getExpressionResultType() {
-		return isEmpty() ? Symbol.VarType.VOID : Symbol.VarType.INT;
+		return isEmpty() ? Symbol.VarType.VOID : Symbol.VarType.STR;
 	}
 
 	@Override
