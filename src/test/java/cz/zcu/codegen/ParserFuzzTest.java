@@ -5,6 +5,8 @@ import cz.zcu.CustomLangParser;
 import cz.zcu.Main;
 import cz.zcu.ast.ASTBuilder;
 import cz.zcu.ast.nodes.IAstNode;
+import cz.zcu.exceptions.CompilerException;
+import cz.zcu.symboltable.SymbolTable;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
@@ -82,12 +84,22 @@ class ParserFuzzTest {
 			throw new TestAbortedException();
 		}
 
+		IAstNode mytree;
 		try {
 			var visitor = new ASTBuilder();
-			IAstNode mytree = visitor.visit(tree);
+			 mytree = visitor.visit(tree);
 		} catch (ParseCancellationException e) { // TODO: more fine-grained errors
 			throw new TestAbortedException();
 		}
+		try {
+			mytree.analyze(SymbolTable.GLOBAL_SCOPE);
+		} catch (Exception e) {
+			if (e instanceof CompilerException) { // RuntimeException is an error in our code
+				throw new TestAbortedException();
+			}
+			throw new RuntimeException(e);
+		}
+
 
 //		CodeGenerator codegen = new CodeGenerator();
 //		var code = codegen.compile(mytree);
