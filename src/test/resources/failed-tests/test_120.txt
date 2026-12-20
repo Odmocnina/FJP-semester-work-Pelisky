@@ -1,0 +1,13 @@
+Program C ; 
+Procedures { 
+	zEHY () { 
+	} 
+	PZ (FG :array-real-76 , Pm :str , e :str , f :str , P :int , p :real ) { // fails because we do not implement arrays as arguments and do not check for them
+	} 
+	lT (c :str , S :bool ) { 
+		while ([ za () , 7.5 , "" , true ] ) do { 
+		} 
+	} 
+} 
+Code { 
+} 

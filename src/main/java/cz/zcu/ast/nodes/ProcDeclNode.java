@@ -1,6 +1,7 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.*;
+import cz.zcu.exceptions.NotImplementedException;
 import cz.zcu.exceptions.VariableRedeclarationException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
@@ -78,6 +79,10 @@ public class ProcDeclNode implements IAstNodeCallable {
             // check if 2 parameters don't have the same name
             if (SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(procScope, p.name()) != null) {
                 throw new VariableRedeclarationException(p.name());
+            }
+
+            if (p.type().contains("array") || p.type().contains("str")) {
+                throw new NotImplementedException("Non-scalar parameters to procedures");
             }
             // parameters are below the frame header: addresses -n, ..., -2, -1
             SymbolTable.SYMBOL_TABLE.putParameter(procScope, p.name(),
