@@ -1,6 +1,10 @@
-Program ForW;
+Program DoSomething;
+
 Code {
-    for (i : 0 -> 3) do {
-        writeln(i);
-    }
+    var bool b := |(true, false);
+    var real a := ?(b, 1.0, 2.0);
+    var real g := read();
+    writeln(+(g, 6.7));
+    var array-int-2 yearsForBol := [1, 2];
+
 }
