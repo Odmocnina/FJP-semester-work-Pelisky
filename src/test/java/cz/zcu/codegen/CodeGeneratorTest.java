@@ -3,6 +3,7 @@ package cz.zcu.codegen;
 import cz.zcu.ast.nodes.BlockNode;
 import cz.zcu.codegen.instructions.LabelInstruction;
 import cz.zcu.codegen.instructions.LitInstruction;
+import cz.zcu.exceptions.UnknownSymbolException;
 import cz.zcu.testutil.TestCompiler;
 import org.junit.jupiter.api.Test;
 
@@ -34,7 +35,7 @@ class CodeGeneratorTest {
     @Test
     void semanticErrorIsWrapped() {
         var e = assertThrows(RuntimeException.class, () -> TestCompiler.compile(TestCompiler.program("x := 1;")));
-        assertInstanceOf(cz.zcu.exceptions.UnknownSymbol.class, e.getCause());
+        assertInstanceOf(UnknownSymbolException.class, e.getCause());
     }
 
     @Test

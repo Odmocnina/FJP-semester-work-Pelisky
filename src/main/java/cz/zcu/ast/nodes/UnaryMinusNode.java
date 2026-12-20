@@ -5,7 +5,7 @@ import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.OperationInstruction;
 import cz.zcu.codegen.instructions.OperationPar;
 import cz.zcu.exceptions.NotConstexprException;
-import cz.zcu.exceptions.TypeMismatch;
+import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
@@ -42,7 +42,7 @@ public class UnaryMinusNode implements IAstNodeExpression {
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
         expression.analyze(tableOfCurrentScope);
         if (expression.getExpressionResultType() != Symbol.VarType.INT && expression.getExpressionResultType() != Symbol.VarType.REAL) {
-            throw new TypeMismatch(Symbol.VarType.INT.name(), expression.getExpressionResultType().name());
+            throw new TypeMismatchException(Symbol.VarType.INT.name(), expression.getExpressionResultType().name());
         }
     }
 

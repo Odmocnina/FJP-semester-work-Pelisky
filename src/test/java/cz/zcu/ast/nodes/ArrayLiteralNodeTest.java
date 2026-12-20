@@ -1,5 +1,7 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.exceptions.NotImplementedException;
+import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.testutil.TestCompiler;
 import org.junit.jupiter.api.Test;
@@ -33,7 +35,7 @@ class ArrayLiteralNodeTest {
     @Test
     void mixedTypesAreRejected() {
         var array = of(new IntegerNode(1), new RealNode(2.5));
-        assertThrows(cz.zcu.exceptions.TypeMismatch.class, () -> array.analyze(TestCompiler.freshScope()));
+        assertThrows(TypeMismatchException.class, () -> array.analyze(TestCompiler.freshScope()));
     }
 
     @Test
@@ -45,7 +47,7 @@ class ArrayLiteralNodeTest {
     @Test
     void nonLiteralElementIsNotImplemented() {
         var array = of(new IdentificationNode("x"));
-        assertThrows(cz.zcu.exceptions.NotImplemented.class, () -> array.generate(TestCompiler.freshScope()));
+        assertThrows(NotImplementedException.class, () -> array.generate(TestCompiler.freshScope()));
     }
 
 }

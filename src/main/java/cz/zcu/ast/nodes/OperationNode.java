@@ -5,17 +5,15 @@ import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.LitInstruction;
 import cz.zcu.codegen.instructions.OperationInstruction;
 import cz.zcu.codegen.instructions.OperationPar;
-import cz.zcu.exceptions.InvalidNumberOfParameters;
+import cz.zcu.exceptions.InvalidNumberOfParametersException;
 import cz.zcu.exceptions.NotConstexprException;
-import cz.zcu.exceptions.TypeMismatch;
+import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 import cz.zcu.utils.Constants;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.DoubleBinaryOperator;
-import java.util.function.IntBinaryOperator;
 
 /********************************************
  * Represents an operation node in the abstract syntax tree (AST). This node contains an operator and a list of
@@ -61,32 +59,32 @@ public class OperationNode implements IAstNodeExpression {
 			operand.analyze(tableOfCurrentScope);
 		}
 		if (operands.isEmpty()) {
-			throw new InvalidNumberOfParameters(String.format("Operator '%s'", this.operator), "nonzero", 0);
+			throw new InvalidNumberOfParametersException(String.format("Operator '%s'", this.operator), "nonzero", 0);
 		}
 
 		var firstExprResult = operands.getFirst().getExpressionResultType();
 		if (operator.equals("!")) {
 			if (operands.size() != 1) {
-				throw new InvalidNumberOfParameters("Operator '!'", "one", operands.size());
+				throw new InvalidNumberOfParametersException("Operator '!'", "one", operands.size());
 			}
 			if (operands.getFirst().getExpressionResultType() != Symbol.VarType.BOOL) {
-				throw new TypeMismatch(Symbol.VarType.BOOL.name(), operands.getFirst().getExpressionResultType().name());
+				throw new TypeMismatchException(Symbol.VarType.BOOL.name(), operands.getFirst().getExpressionResultType().name());
 			}
 		} else if ((operands.size() == 1) && (!operator.equals("-")) || (isBinary() && operands.size() != 2)) {
-			throw new InvalidNumberOfParameters(String.format("Operator '%s'", this.operator), this.isBinary() ? "2" : "nonzero", operands.size());
+			throw new InvalidNumberOfParametersException(String.format("Operator '%s'", this.operator), this.isBinary() ? "2" : "nonzero", operands.size());
 		} else {
 			// now, we have the correct number of parameters and we aren't checking the "!" operator
 			if ((isComparator() || isNumeric()) && ((firstExprResult == Symbol.VarType.VOID) || (firstExprResult == Symbol.VarType.BOOL))) {
-				throw new TypeMismatch(Symbol.VarType.INT.name(), firstExprResult.name());
+				throw new TypeMismatchException(Symbol.VarType.INT.name(), firstExprResult.name());
 			} else if (isLogical() && firstExprResult != Symbol.VarType.BOOL) {
-				throw new TypeMismatch(Symbol.VarType.BOOL.name(), firstExprResult.name());
+				throw new TypeMismatchException(Symbol.VarType.BOOL.name(), firstExprResult.name());
 			}
 		}
 		// check that all operands have the same type
 		if (operands.stream().map(IAstNodeExpression::getExpressionResultType).distinct().count() > 1) {
 			// there must be at least two elements for this to happen so we can safely assume nonnulls
 			// TODO: report the actual mismatched operands and not just the first two
-			throw new TypeMismatch(operands.get(0).getExpressionResultType().name(), operands.get(1).getExpressionResultType().name());
+			throw new TypeMismatchException(operands.get(0).getExpressionResultType().name(), operands.get(1).getExpressionResultType().name());
 		}
 	}
 

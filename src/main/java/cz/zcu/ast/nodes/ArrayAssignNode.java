@@ -3,13 +3,10 @@ package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.StoreInstruction;
-import cz.zcu.exceptions.ConstantAssign;
-import cz.zcu.exceptions.NotImplemented;
-import cz.zcu.exceptions.UnknownSymbol;
+import cz.zcu.exceptions.NotImplementedException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
-import javax.management.RuntimeErrorException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -54,7 +51,7 @@ public class ArrayAssignNode extends AssignNode {
 		}
 
 		if (!(offset instanceof IntegerNode)) {
-			throw new NotImplemented("Array offsets as non-literal types");
+			throw new NotImplementedException("Array offsets as non-literal types");
 		}
 
 		// TODO: check offset

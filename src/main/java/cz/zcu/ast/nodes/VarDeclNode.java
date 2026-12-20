@@ -60,7 +60,7 @@ public class VarDeclNode implements IAstNode {
 
         // if the var we want to declare exists throw exception
         if (s != null) {
-            throw new TakenIdentifier("Already taken identifier '" + this.name + "'");
+            throw new TakenIdentifierException("Already taken identifier '" + this.name + "'");
         }
 
         if (this.expression instanceof CallNode call && call.isRead()) {
@@ -70,7 +70,7 @@ public class VarDeclNode implements IAstNode {
             try {
                 call.setReadTargetType(Symbol.VarType.valueOf(this.type.toUpperCase()));
             } catch (IllegalArgumentException e) {
-                throw new UnknownType(this.name, this.type);
+                throw new UnknownTypeException(this.name, this.type);
             }
         }
 
@@ -80,7 +80,7 @@ public class VarDeclNode implements IAstNode {
         }
 
         if (SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(tableOfCurrentScope, this.name) != null) {
-            throw new VariableRedeclaration(this.name);
+            throw new VariableRedeclarationException(this.name);
         }
         // +3 since the first three spots are always reserved
         try {
@@ -104,17 +104,17 @@ public class VarDeclNode implements IAstNode {
                             throw new InvalidInitializerException("Arrays can only be initialized with array or string literals");
                         }
                     } else {
-                        throw new UnknownSymbol(id.name);
+                        throw new UnknownSymbolException(id.name);
                     }
                 }
                 // check if initializer is actually valid and create symbol
                 if (this.expression instanceof IAstNodeArrayLit arr) {
                     if ((arr.getSize() != 0) && (arr.getSize() != expsize)) {
-                        throw new IncorrectNumberOfAruguments(this.name);
+                        throw new IncorrectNumberOfArugumentsException(this.name);
                     }
                     var exptype = Symbol.VarType.valueOf(parts[1].toUpperCase());
                     if (exptype != arr.getExpressionResultType()) {
-                        throw new TypeMismatch(exptype.name(), arr.getExpressionResultType().name());
+                        throw new TypeMismatchException(exptype.name(), arr.getExpressionResultType().name());
                     }
                     SymbolTable.SYMBOL_TABLE.putSymbol(tableOfCurrentScope,
                             new Symbol(this.name, Symbol.SymbolType.ARRAY, Symbol.VarType.valueOf(parts[1].toUpperCase()),
@@ -130,14 +130,14 @@ public class VarDeclNode implements IAstNode {
                 Symbol.VarType declared = Symbol.VarType.valueOf(this.type.toUpperCase());
                 // the initial value has to have the same type as the variable
                 if (this.expression != null && this.expression.getExpressionResultType() != declared) {
-                    throw new TypeMismatch(declared.name(), this.expression.getExpressionResultType().name());
+                    throw new TypeMismatchException(declared.name(), this.expression.getExpressionResultType().name());
                 }
                 SymbolTable.SYMBOL_TABLE.putSymbol(tableOfCurrentScope, new Symbol(this.name,
                         Symbol.SymbolType.VARIABLE, Symbol.VarType.valueOf(this.type.toUpperCase()),
                         tableOfCurrentScope.getLocalVariableCount() + SymbolTable.FIRST_VARIABLE_ADDRESS));
             }
         } catch (IllegalArgumentException e) {
-            throw new UnknownType(this.name, this.type);
+            throw new UnknownTypeException(this.name, this.type);
         }
     }
 

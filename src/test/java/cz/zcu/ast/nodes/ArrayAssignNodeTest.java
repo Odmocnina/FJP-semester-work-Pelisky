@@ -1,5 +1,6 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.exceptions.NotImplementedException;
 import cz.zcu.testutil.TestCompiler;
 import org.junit.jupiter.api.Test;
 
@@ -29,7 +30,7 @@ class ArrayAssignNodeTest {
     void variableIndexIsNotImplementedYet() {
         var e = assertThrows(RuntimeException.class, () -> TestCompiler.compile(TestCompiler.program(
                 "var array-int-2 a := [1, 2];\nvar int i := 1;\na[i] := 5;")));
-        assertInstanceOf(cz.zcu.exceptions.NotImplemented.class, e.getCause());
+        assertInstanceOf(NotImplementedException.class, e.getCause());
     }
 
 }

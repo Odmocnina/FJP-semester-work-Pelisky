@@ -32,7 +32,7 @@ class ConstDeclNodeTest {
     void redeclarationAndNonConstantValue() throws Exception {
         String name = TestCompiler.unique("C");
         new ConstDeclNode("int", name, new IntegerNode(1)).analyze(SymbolTable.GLOBAL_SCOPE);
-        assertThrows(cz.zcu.exceptions.VariableRedeclaration.class,
+        assertThrows(cz.zcu.exceptions.VariableRedeclarationException.class,
                 () -> new ConstDeclNode("int", name, new IntegerNode(2)).analyze(SymbolTable.GLOBAL_SCOPE));
         assertThrows(cz.zcu.exceptions.NotConstexprException.class,
                 () -> new ConstDeclNode("int", TestCompiler.unique("C"), new IdentificationNode("someVariable"))

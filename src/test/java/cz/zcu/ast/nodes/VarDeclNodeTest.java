@@ -1,5 +1,6 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 import cz.zcu.testutil.TestCompiler;
@@ -31,14 +32,14 @@ class VarDeclNodeTest {
     @Test
     void typeMustMatch() {
         var decl = new VarDeclNode("int", "a", new BooleanNode(true));
-        assertThrows(cz.zcu.exceptions.TypeMismatch.class, () -> decl.analyze(TestCompiler.freshScope()));
+        assertThrows(TypeMismatchException.class, () -> decl.analyze(TestCompiler.freshScope()));
     }
 
     @Test
     void sameNameTwice() throws Exception {
         var scope = TestCompiler.freshScope();
         new VarDeclNode("int", "a", null).analyze(scope);
-        assertThrows(cz.zcu.exceptions.TakenIdentifier.class, () -> new VarDeclNode("int", "a", null).analyze(scope));
+        assertThrows(cz.zcu.exceptions.TakenIdentifierException.class, () -> new VarDeclNode("int", "a", null).analyze(scope));
     }
 
     @Test
@@ -48,7 +49,7 @@ class VarDeclNodeTest {
         assertThrows(cz.zcu.exceptions.InvalidInitializerException.class,
                 () -> new VarDeclNode("array-int-3", "a", null).analyze(scope));
         var twoElements = new ArrayLiteralNode(new ArrayList<>(List.of(new IntegerNode(1), new IntegerNode(2))));
-        assertThrows(cz.zcu.exceptions.IncorrectNumberOfAruguments.class,
+        assertThrows(cz.zcu.exceptions.IncorrectNumberOfArugumentsException.class,
                 () -> new VarDeclNode("array-int-3", "b", twoElements).analyze(scope));
     }
 

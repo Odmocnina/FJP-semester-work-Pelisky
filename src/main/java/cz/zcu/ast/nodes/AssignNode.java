@@ -2,9 +2,9 @@ package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.StoreInstruction;
-import cz.zcu.exceptions.ConstantAssign;
-import cz.zcu.exceptions.TypeMismatch;
-import cz.zcu.exceptions.UnknownSymbol;
+import cz.zcu.exceptions.ConstantAssignException;
+import cz.zcu.exceptions.TypeMismatchException;
+import cz.zcu.exceptions.UnknownSymbolException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
@@ -49,12 +49,12 @@ public class AssignNode implements IAstNode {
 
         // if the var we want to assign to doesn't exist throw exception
         if (symbol == null) {
-            throw new UnknownSymbol(this.identifierName);
+            throw new UnknownSymbolException(this.identifierName);
         }
 
         // if the symbol represents constant throw exception
         if (symbol.stype() == Symbol.SymbolType.CONSTANT) {
-            throw new ConstantAssign(this.identifierName);
+            throw new ConstantAssignException(this.identifierName);
         }
 
         // is the assign is of read function then set the read type
@@ -68,7 +68,7 @@ public class AssignNode implements IAstNode {
         Symbol.VarType expected = symbol.vtype();
         Symbol.VarType actual = expression.getExpressionResultType();
         if (expected != actual) {
-            throw new TypeMismatch(expected.name(), actual.name());
+            throw new TypeMismatchException(expected.name(), actual.name());
         }
     }
 

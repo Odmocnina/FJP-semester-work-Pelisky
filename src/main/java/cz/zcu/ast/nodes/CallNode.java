@@ -3,9 +3,9 @@ package cz.zcu.ast.nodes;
 import cz.zcu.codegen.buildInMethods.ReadGenerator;
 import cz.zcu.codegen.buildInMethods.WriteLnGenerator;
 import cz.zcu.codegen.instructions.*;
-import cz.zcu.exceptions.IncorrectNumberOfAruguments;
-import cz.zcu.exceptions.TypeMismatch;
-import cz.zcu.exceptions.UnknownSymbol;
+import cz.zcu.exceptions.IncorrectNumberOfArugumentsException;
+import cz.zcu.exceptions.TypeMismatchException;
+import cz.zcu.exceptions.UnknownSymbolException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 import cz.zcu.utils.Constants;
@@ -58,7 +58,7 @@ public class CallNode implements IAstNodeExpression {
         if (SemanticHelper.isBuiltIn(this.identifierName)) {
             if (isRead()) {
                 if (arguments.size() != 0) {
-                    throw new IncorrectNumberOfAruguments("'" + identifierName + "' expects 0 argument, got " + arguments.size());
+                    throw new IncorrectNumberOfArugumentsException("'" + identifierName + "' expects 0 argument, got " + arguments.size());
                 }
                 // read() has no arguments to analyze, it only needs the type set by the assignment / declaration
                 if (readTargetType == null) {
@@ -72,7 +72,7 @@ public class CallNode implements IAstNodeExpression {
                 return;
             } else {
                 if (arguments.size() != 1) {
-                    throw new IncorrectNumberOfAruguments("'" + identifierName + "' expects 1 argument, got " + arguments.size());
+                    throw new IncorrectNumberOfArugumentsException("'" + identifierName + "' expects 1 argument, got " + arguments.size());
                 }
                 arguments.getFirst().analyze(scope);
                 return;
@@ -83,7 +83,7 @@ public class CallNode implements IAstNodeExpression {
 
         // if name of procedure/fuction was not found throw exception
         if (symbol == null) {
-            throw new UnknownSymbol(this.identifierName);
+            throw new UnknownSymbolException(this.identifierName);
         }
 
         // if the call isn't to function or procedure throw exception
@@ -97,7 +97,7 @@ public class CallNode implements IAstNodeExpression {
             var paramoffset = symbol.stype() == Symbol.SymbolType.FUNCTION ? 1 : 0;
             var expParams = callable.getParams();
             if (arguments.size() != (expParams.size() - paramoffset)) {
-                throw new IncorrectNumberOfAruguments("'" + this.identifierName + "' expects " + expParams.size()
+                throw new IncorrectNumberOfArugumentsException("'" + this.identifierName + "' expects " + expParams.size()
                         + " arguments, got " + arguments.size());
             }
 
@@ -110,7 +110,7 @@ public class CallNode implements IAstNodeExpression {
                 var realval = arguments.get(i).getExpressionResultType();
                 var expval = Symbol.VarType.valueOf(expParams.get(i+paramoffset).type().toUpperCase());
                 if (expval != realval) {
-                    throw new TypeMismatch(expval.name(), realval.name());
+                    throw new TypeMismatchException(expval.name(), realval.name());
                 }
             }
         } else {

@@ -1,5 +1,6 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.exceptions.UnknownSymbolException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 import cz.zcu.testutil.TestCompiler;
@@ -18,7 +19,7 @@ class IdentificationNodeTest {
     @Test
     void unknownVariable() {
         var id = new IdentificationNode("missing");
-        assertThrows(cz.zcu.exceptions.UnknownSymbol.class, () -> id.analyze(TestCompiler.freshScope()));
+        assertThrows(UnknownSymbolException.class, () -> id.analyze(TestCompiler.freshScope()));
     }
 
     @Test

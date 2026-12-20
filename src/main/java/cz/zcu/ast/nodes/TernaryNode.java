@@ -6,7 +6,7 @@ import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.JumpInstruction;
 import cz.zcu.codegen.instructions.LabelInstruction;
 import cz.zcu.exceptions.NotConstexprException;
-import cz.zcu.exceptions.TypeMismatch;
+import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
@@ -59,7 +59,7 @@ public class TernaryNode implements IAstNodeExpression {
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
         condition.analyze(tableOfCurrentScope);
         if (condition.getExpressionResultType() != Symbol.VarType.BOOL) {
-            throw new TypeMismatch(Symbol.VarType.BOOL.name().toLowerCase(),
+            throw new TypeMismatchException(Symbol.VarType.BOOL.name().toLowerCase(),
                     condition.getExpressionResultType().name().toLowerCase());
         }
 
@@ -69,7 +69,7 @@ public class TernaryNode implements IAstNodeExpression {
         Symbol.VarType trueType = trueExpr.getExpressionResultType();
         Symbol.VarType falseType = falseExpr.getExpressionResultType();
         if (trueType != falseType) {
-            throw new TypeMismatch(trueType.name().toLowerCase(), falseType.name().toLowerCase());
+            throw new TypeMismatchException(trueType.name().toLowerCase(), falseType.name().toLowerCase());
         }
 
         resultType = trueType;

@@ -4,12 +4,10 @@ import cz.zcu.ast.ExpressionResult;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.LitInstruction;
 import cz.zcu.exceptions.NotConstexprException;
-import cz.zcu.exceptions.NotImplemented;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 

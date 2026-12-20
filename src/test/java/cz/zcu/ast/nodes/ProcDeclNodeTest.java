@@ -29,7 +29,7 @@ class ProcDeclNodeTest {
     void declaredTwice() throws Exception {
         var proc = new ProcDeclNode(TestCompiler.unique("p"), new ArrayList<>(), new BlockNode());
         proc.declare();
-        assertThrows(cz.zcu.exceptions.VariableRedeclaration.class, proc::declare);
+        assertThrows(cz.zcu.exceptions.VariableRedeclarationException.class, proc::declare);
         assertEquals(Symbol.SymbolType.PROCEDURES,
                 SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(SymbolTable.GLOBAL_SCOPE, proc.name).stype());
     }
@@ -39,7 +39,7 @@ class ProcDeclNodeTest {
         var params = new ArrayList<>(List.of(new Parameter("a", "int"), new Parameter("a", "int")));
         var proc = new ProcDeclNode(TestCompiler.unique("p"), params, new BlockNode());
         TestCompiler.resetScopes();
-        assertThrows(cz.zcu.exceptions.VariableRedeclaration.class, () -> proc.analyze(SymbolTable.GLOBAL_SCOPE));
+        assertThrows(cz.zcu.exceptions.VariableRedeclarationException.class, () -> proc.analyze(SymbolTable.GLOBAL_SCOPE));
         TestCompiler.resetScopes();
     }
 

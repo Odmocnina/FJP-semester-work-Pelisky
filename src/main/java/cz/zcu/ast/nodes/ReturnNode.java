@@ -4,7 +4,7 @@ import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.RetInstruction;
 import cz.zcu.codegen.instructions.StoreInstruction;
 import cz.zcu.exceptions.MisplacedReturnException;
-import cz.zcu.exceptions.TypeMismatch;
+import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
@@ -36,7 +36,7 @@ public class ReturnNode implements IAstNode {
 
         // the returned value has to have the return type of the function
         if (this.expression.getExpressionResultType() != retsym.vtype()) {
-            throw new TypeMismatch(retsym.vtype().name(), this.expression.getExpressionResultType().name());
+            throw new TypeMismatchException(retsym.vtype().name(), this.expression.getExpressionResultType().name());
         }
     }
 

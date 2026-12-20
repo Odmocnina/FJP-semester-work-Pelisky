@@ -1,7 +1,7 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.*;
-import cz.zcu.exceptions.TypeMismatch;
+import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
@@ -50,7 +50,7 @@ public class RepeatNode implements IAstNode {
         condition.analyze(myscope); // check if condition is ok
         SymbolTable.SYMBOL_TABLE.popScope();
         if (condition.getExpressionResultType() != Symbol.VarType.BOOL) {
-            throw new TypeMismatch(Symbol.VarType.BOOL.name(),  condition.getExpressionResultType().name());
+            throw new TypeMismatchException(Symbol.VarType.BOOL.name(),  condition.getExpressionResultType().name());
         }
     }
 

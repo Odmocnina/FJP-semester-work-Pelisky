@@ -1,5 +1,6 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 import cz.zcu.testutil.TestCompiler;
@@ -30,7 +31,7 @@ class ArrayUseNodeTest {
     void indexMustBeInt() {
         var scope = TestCompiler.freshScope();
         var use = new ArrayUseNode("a", new BooleanNode(true));
-        assertThrows(cz.zcu.exceptions.TypeMismatch.class, () -> use.analyze(scope));
+        assertThrows(TypeMismatchException.class, () -> use.analyze(scope));
     }
 
     @Test

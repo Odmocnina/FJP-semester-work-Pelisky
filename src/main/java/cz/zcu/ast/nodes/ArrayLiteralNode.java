@@ -1,8 +1,8 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
-import cz.zcu.exceptions.NotImplemented;
-import cz.zcu.exceptions.TypeMismatch;
+import cz.zcu.exceptions.NotImplementedException;
+import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
@@ -63,7 +63,7 @@ public class ArrayLiteralNode implements IAstNodeArrayLit {
 	 * Checks that all elements are of the same type
 	 *
 	 * @param tableOfCurrentScope the current scope for analysis
-	 * @throws TypeMismatch When the array would be heterogenous
+	 * @throws TypeMismatchException When the array would be heterogenous
 	 **/
 	@Override
 	public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
@@ -74,7 +74,7 @@ public class ArrayLiteralNode implements IAstNodeArrayLit {
 		if ((elements.size() > 1)) {
 			var values = elements.stream().map(IAstNodeExpression::getExpressionResultType).distinct().toList();
 			if (values.size() > 1) {
-				throw new TypeMismatch(values.getFirst().name(), values.getLast().name());
+				throw new TypeMismatchException(values.getFirst().name(), values.getLast().name());
 			}
 		}
 	}
@@ -97,7 +97,7 @@ public class ArrayLiteralNode implements IAstNodeArrayLit {
 				}
 				ints.add(tmp.getFirst());
 			} else {
-				throw new NotImplemented("Only literal types are currently supported in array initializers");
+				throw new NotImplementedException("Only literal types are currently supported in array initializers");
 			}
 		}
 		return ints;

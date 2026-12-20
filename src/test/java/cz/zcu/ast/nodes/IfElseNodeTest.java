@@ -1,5 +1,6 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.testutil.TestCompiler;
 import org.junit.jupiter.api.Test;
 
@@ -28,7 +29,7 @@ class IfElseNodeTest {
     @Test
     void conditionMustBeBool() {
         var node = new IfElseNode(new IntegerNode(1), new BlockNode(), null);
-        assertThrows(cz.zcu.exceptions.TypeMismatch.class, () -> node.analyze(TestCompiler.freshScope()));
+        assertThrows(TypeMismatchException.class, () -> node.analyze(TestCompiler.freshScope()));
     }
 
 }

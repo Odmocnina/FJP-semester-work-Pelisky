@@ -2,7 +2,7 @@ package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.exceptions.NotConstexprException;
-import cz.zcu.exceptions.VariableRedeclaration;
+import cz.zcu.exceptions.VariableRedeclarationException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 import cz.zcu.utils.ArrayType;
@@ -52,7 +52,7 @@ public class ConstDeclNode implements IAstNode {
 
         // check if in the top/global scope isn't already scope/constant named the same
         if (SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(globalScope, this.name) != null) {
-            throw new VariableRedeclaration(this.name);
+            throw new VariableRedeclarationException(this.name);
         }
 
         // check if in constant declaration isn't variable

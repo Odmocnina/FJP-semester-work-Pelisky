@@ -1,5 +1,6 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.testutil.TestCompiler;
 import org.junit.jupiter.api.Test;
@@ -17,13 +18,13 @@ class TernaryNodeTest {
     @Test
     void conditionMustBeBool() {
         var t = new TernaryNode(new IntegerNode(1), new IntegerNode(2), new IntegerNode(3));
-        assertThrows(cz.zcu.exceptions.TypeMismatch.class, () -> t.analyze(TestCompiler.freshScope()));
+        assertThrows(TypeMismatchException.class, () -> t.analyze(TestCompiler.freshScope()));
     }
 
     @Test
     void branchesMustHaveSameType() {
         var t = new TernaryNode(new BooleanNode(true), new IntegerNode(2), new RealNode(3.0));
-        assertThrows(cz.zcu.exceptions.TypeMismatch.class, () -> t.analyze(TestCompiler.freshScope()));
+        assertThrows(TypeMismatchException.class, () -> t.analyze(TestCompiler.freshScope()));
     }
 
     @Test

@@ -1,5 +1,6 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.exceptions.UnknownSymbolException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.testutil.TestCompiler;
 import org.junit.jupiter.api.Test;
@@ -29,9 +30,9 @@ class CallNodeTest {
 
     @Test
     void invalidCalls() {
-        assertInstanceOf(cz.zcu.exceptions.UnknownSymbol.class, compileError("doesNotExist();"));
-        assertInstanceOf(cz.zcu.exceptions.IncorrectNumberOfAruguments.class, compileError("writeln();"));
-        assertInstanceOf(cz.zcu.exceptions.IncorrectNumberOfAruguments.class, compileError("var int a := read(5);"));
+        assertInstanceOf(UnknownSymbolException.class, compileError("doesNotExist();"));
+        assertInstanceOf(cz.zcu.exceptions.IncorrectNumberOfArugumentsException.class, compileError("writeln();"));
+        assertInstanceOf(cz.zcu.exceptions.IncorrectNumberOfArugumentsException.class, compileError("var int a := read(5);"));
         assertNotNull(compileError("read();"));
     }
 

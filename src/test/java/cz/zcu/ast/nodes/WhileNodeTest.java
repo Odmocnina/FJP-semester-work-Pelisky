@@ -1,5 +1,6 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.testutil.TestCompiler;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +23,7 @@ class WhileNodeTest {
     @Test
     void conditionMustBeBool() {
         var node = new WhileNode(new IntegerNode(1), new BlockNode());
-        assertThrows(cz.zcu.exceptions.TypeMismatch.class, () -> node.analyze(TestCompiler.freshScope()));
+        assertThrows(TypeMismatchException.class, () -> node.analyze(TestCompiler.freshScope()));
         TestCompiler.resetScopes();
     }
 

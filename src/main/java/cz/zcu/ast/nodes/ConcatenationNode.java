@@ -3,7 +3,7 @@ package cz.zcu.ast.nodes;
 import cz.zcu.ast.ExpressionResult;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.exceptions.NotConstexprException;
-import cz.zcu.exceptions.NotImplemented;
+import cz.zcu.exceptions.NotImplementedException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
@@ -51,7 +51,7 @@ public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit
 
 	@Override
 	public List<IAstNodeExpression> getElements() {
-		throw new NotImplemented("Getting elements from a concat node");
+		throw new NotImplementedException("Getting elements from a concat node");
 	}
 
 	@Override

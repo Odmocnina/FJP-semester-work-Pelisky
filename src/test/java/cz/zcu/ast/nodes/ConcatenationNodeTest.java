@@ -1,5 +1,6 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.exceptions.NotImplementedException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.testutil.TestCompiler;
 import org.junit.jupiter.api.Test;
@@ -28,7 +29,7 @@ class ConcatenationNodeTest {
     @Test
     void elementsAreNotImplemented() {
         var concat = new ConcatenationNode(new ArrayList<>(List.of(new StringNode("a"))));
-        assertThrows(cz.zcu.exceptions.NotImplemented.class, concat::getElements);
+        assertThrows(NotImplementedException.class, concat::getElements);
     }
 
     @Test

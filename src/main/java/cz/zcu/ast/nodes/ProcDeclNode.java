@@ -1,7 +1,7 @@
 package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.*;
-import cz.zcu.exceptions.VariableRedeclaration;
+import cz.zcu.exceptions.VariableRedeclarationException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 import java.util.ArrayList;
@@ -48,12 +48,12 @@ public class ProcDeclNode implements IAstNodeCallable {
      * Function that registers its label in the global scope, called for all procedures and function,
      * before semantic analysis
      *
-     * @throws VariableRedeclaration exception if the name of the procedure was already defined
+     * @throws VariableRedeclarationException exception if the name of the procedure was already defined
      **/
     public void declare() throws Exception {
         var global = SymbolTable.GLOBAL_SCOPE;
         if (SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(global, this.name) != null) {
-            throw new VariableRedeclaration(this.name);
+            throw new VariableRedeclarationException(this.name);
         }
         SymbolTable.SYMBOL_TABLE.putSymbol(global,
                 new Symbol(this.name, Symbol.SymbolType.PROCEDURES, Symbol.VarType.VOID,-1, this));
@@ -63,7 +63,7 @@ public class ProcDeclNode implements IAstNodeCallable {
      * Creates the scope for the procedure, and check the input parameters
      *
      * @param scope the current scope for analysis
-     * @throws VariableRedeclaration if multiple paramters have the same name
+     * @throws VariableRedeclarationException if multiple paramters have the same name
      */
     @Override
     public void analyze(SymbolTable.Scope scope) throws Exception {
@@ -77,7 +77,7 @@ public class ProcDeclNode implements IAstNodeCallable {
             Parameter p = parameters.get(i);
             // check if 2 parameters don't have the same name
             if (SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(procScope, p.name()) != null) {
-                throw new VariableRedeclaration(p.name());
+                throw new VariableRedeclarationException(p.name());
             }
             // parameters are below the frame header: addresses -n, ..., -2, -1
             SymbolTable.SYMBOL_TABLE.putParameter(procScope, p.name(),

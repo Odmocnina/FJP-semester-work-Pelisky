@@ -3,7 +3,7 @@ package cz.zcu.ast.nodes;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.IntInstruction;
 import cz.zcu.codegen.instructions.RetInstruction;
-import cz.zcu.exceptions.VariableRedeclaration;
+import cz.zcu.exceptions.VariableRedeclarationException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
@@ -40,7 +40,7 @@ public class FuncDeclNode extends ProcDeclNode {
     public void declare() {
         var global = SymbolTable.GLOBAL_SCOPE;
         if (SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(global, this.name) != null) {
-            throw new VariableRedeclaration(this.name);
+            throw new VariableRedeclarationException(this.name);
         }
         SymbolTable.SYMBOL_TABLE.putSymbol(global,
                 new Symbol(this.name, Symbol.SymbolType.FUNCTION, Symbol.VarType.valueOf(returnType.toUpperCase()),-1, this));

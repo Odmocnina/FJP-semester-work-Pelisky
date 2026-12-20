@@ -1,5 +1,6 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.testutil.TestCompiler;
 import org.junit.jupiter.api.Test;
@@ -35,11 +36,11 @@ class OperationNodeTest {
     @Test
     void wrongOperands() {
         var scope = TestCompiler.freshScope();
-        assertThrows(cz.zcu.exceptions.TypeMismatch.class, () -> op("+", new IntegerNode(1), new RealNode(2.0)).analyze(scope));
-        assertThrows(cz.zcu.exceptions.TypeMismatch.class, () -> op("&", new IntegerNode(1), new IntegerNode(2)).analyze(scope));
-        assertThrows(cz.zcu.exceptions.InvalidNumberOfParameters.class,
+        assertThrows(TypeMismatchException.class, () -> op("+", new IntegerNode(1), new RealNode(2.0)).analyze(scope));
+        assertThrows(TypeMismatchException.class, () -> op("&", new IntegerNode(1), new IntegerNode(2)).analyze(scope));
+        assertThrows(cz.zcu.exceptions.InvalidNumberOfParametersException.class,
                 () -> op("!", new BooleanNode(true), new BooleanNode(false)).analyze(scope));
-        assertThrows(cz.zcu.exceptions.InvalidNumberOfParameters.class,
+        assertThrows(cz.zcu.exceptions.InvalidNumberOfParametersException.class,
                 () -> op("<", new IntegerNode(1), new IntegerNode(2), new IntegerNode(3)).analyze(scope));
     }
 

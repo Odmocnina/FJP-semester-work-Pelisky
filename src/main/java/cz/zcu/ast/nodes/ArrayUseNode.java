@@ -42,11 +42,11 @@ public class ArrayUseNode implements IAstNodeExpression {
 	public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
 		offset.analyze(tableOfCurrentScope);
 		if (this.offset.getExpressionResultType() != Symbol.VarType.INT) {
-			throw new TypeMismatch(Symbol.VarType.INT.name(), this.offset.getExpressionResultType().name());
+			throw new TypeMismatchException(Symbol.VarType.INT.name(), this.offset.getExpressionResultType().name());
 		}
 		Symbol s = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name);
 		if (s == null) {
-			throw new UnknownSymbol(this.name);
+			throw new UnknownSymbolException(this.name);
 		}
 		if (s.stype() != Symbol.SymbolType.ARRAY && s.vtype() != Symbol.VarType.STR && !(s.stype() == Symbol.SymbolType.CONSTANT && s.value() instanceof IAstNodeArrayLit)) {
 			throw new IncorrectOperatorException("Array subscripts can only be used for array variables (for now)");
@@ -85,7 +85,7 @@ public class ArrayUseNode implements IAstNodeExpression {
 				return instr;
 			} else { // string
 				if (!SemanticHelper.isCompileTimeConstant(offset)) {
-					throw new NotImplemented("String dereferences with non-compile-time-constants (copy the string to an array)");
+					throw new NotImplementedException("String dereferences with non-compile-time-constants (copy the string to an array)");
 				} else {
 					int realoff = offset.getResult().integer();
 					return ((StringNode) s.value()).getElements().get(realoff).generate(tableOfCurrentScope);

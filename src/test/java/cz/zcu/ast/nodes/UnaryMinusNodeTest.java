@@ -1,5 +1,6 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.testutil.TestCompiler;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,7 @@ class UnaryMinusNodeTest {
     @Test
     void boolCannotBeNegated() {
         var minus = new UnaryMinusNode(new BooleanNode(true));
-        assertThrows(cz.zcu.exceptions.TypeMismatch.class, () -> minus.analyze(TestCompiler.freshScope()));
+        assertThrows(TypeMismatchException.class, () -> minus.analyze(TestCompiler.freshScope()));
     }
 
     @Test

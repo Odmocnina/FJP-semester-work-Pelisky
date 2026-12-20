@@ -2,7 +2,7 @@ package cz.zcu.ast.nodes;
 
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.LodInstruction;
-import cz.zcu.exceptions.UnknownSymbol;
+import cz.zcu.exceptions.UnknownSymbolException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
@@ -44,7 +44,7 @@ public class IdentificationNode implements IAstNodeExpression {
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
 		var thissym = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name);
 		if (thissym == null) {
-			throw new UnknownSymbol(this.name);
+			throw new UnknownSymbolException(this.name);
 		}
 		this.symbol = thissym;
     }

@@ -20,18 +20,18 @@ class ExceptionsTest {
 
     @Test
     void symbolErrors() {
-        check(new ConstantAssign("MAX"), "constant", "MAX");
-        check(new TakenIdentifier("a"), "already taken", "a");
-        check(new UnknownSymbol("x"), "not found", "x");
-        check(new VariableRedeclaration("v"), "already been declared", "v");
-        check(new UnknownType("v", "float"), "float", "v");
+        check(new ConstantAssignException("MAX"), "constant", "MAX");
+        check(new TakenIdentifierException("a"), "already taken", "a");
+        check(new UnknownSymbolException("x"), "not found", "x");
+        check(new VariableRedeclarationException("v"), "already been declared", "v");
+        check(new UnknownTypeException("v", "float"), "float", "v");
     }
 
     @Test
     void typeAndParameterErrors() {
-        check(new TypeMismatch("INT", "BOOL"), "INT", "BOOL");
-        check(new IncorrectNumberOfAruguments("f"), "Incorrect number", "f");
-        check(new InvalidNumberOfParameters("Operator '<'", "2", 3), "Operator '<'", "Expected 2", "got 3");
+        check(new TypeMismatchException("INT", "BOOL"), "INT", "BOOL");
+        check(new IncorrectNumberOfArugumentsException("f"), "Incorrect number", "f");
+        check(new InvalidNumberOfParametersException("Operator '<'", "2", 3), "Operator '<'", "Expected 2", "got 3");
         check(new IncorrectOperatorException("bad op"), "bad op");
     }
 
@@ -40,7 +40,7 @@ class ExceptionsTest {
         check(new InvalidInitializerException("init"), "init");
         check(new MisplacedReturnException(), "outside of a function");
         check(new NotConstexprException("x"), "compile time", "x");
-        check(new NotImplemented("feature"), "Not implemented", "feature");
+        check(new NotImplementedException("feature"), "Not implemented", "feature");
         check(new StringVariableException(), "constants");
     }
 

@@ -4,7 +4,7 @@ import cz.zcu.codegen.instructions.CondJumpInstruction;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.JumpInstruction;
 import cz.zcu.codegen.instructions.LabelInstruction;
-import cz.zcu.exceptions.TypeMismatch;
+import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
@@ -53,7 +53,7 @@ public class IfElseNode implements IAstNode {
     public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
         condition.analyze(tableOfCurrentScope);
         if (condition.getExpressionResultType() != Symbol.VarType.BOOL) {
-            throw new TypeMismatch(Symbol.VarType.BOOL.name().toLowerCase(), condition.getExpressionResultType().name().toLowerCase());
+            throw new TypeMismatchException(Symbol.VarType.BOOL.name().toLowerCase(), condition.getExpressionResultType().name().toLowerCase());
         }
         thenBlock.analyze(tableOfCurrentScope);
         if (elseBlock != null) {
