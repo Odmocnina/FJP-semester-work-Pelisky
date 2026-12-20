@@ -55,6 +55,10 @@ public class ArrayAssignNode extends AssignNode {
 			throw new TypeMismatchException(Symbol.VarType.INT.name(), this.offset.getExpressionResultType().name());
 		}
 
+		if (symbol.vtype() != expression.getExpressionResultType()) {
+			throw new TypeMismatchException(symbol.vtype().name(), expression.getExpressionResultType().name());
+		}
+
 		// TODO: check offset
 	}
 
