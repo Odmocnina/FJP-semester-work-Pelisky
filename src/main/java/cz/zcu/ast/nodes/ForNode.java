@@ -125,9 +125,9 @@ public class ForNode implements IAstNode {
 		instr.add(new JumpInstruction(startlabl.getPar()));
 
 		// free the iterator and the end value
-		instr.add(new IntInstruction(-2));
 
 		instr.add(endlab);
+		instr.add(new IntInstruction(-2));
 
         return instr;
     }
