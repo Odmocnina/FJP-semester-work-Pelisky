@@ -3,6 +3,8 @@ package cz.zcu.ast.nodes;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.IntInstruction;
 import cz.zcu.codegen.instructions.RetInstruction;
+import cz.zcu.exceptions.NonScalarException;
+import cz.zcu.exceptions.NotImplementedException;
 import cz.zcu.exceptions.VariableRedeclarationException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
@@ -42,18 +44,15 @@ public class FuncDeclNode extends ProcDeclNode {
         if (SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(global, this.name) != null) {
             throw new VariableRedeclarationException(this.name);
         }
+        Symbol.VarType rettype;
+        try {
+        rettype = Symbol.VarType.valueOf(returnType.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new NonScalarException("return values of functions");
+        }
+
         SymbolTable.SYMBOL_TABLE.putSymbol(global,
-                new Symbol(this.name, Symbol.SymbolType.FUNCTION, Symbol.VarType.valueOf(returnType.toUpperCase()),-1, this));
+                new Symbol(this.name, Symbol.SymbolType.FUNCTION, rettype,-1, this));
     }
 
-    @Override
-    public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope scope) {
-        var instr = new ArrayList<Instruction<? extends Instruction.Par>>();
-        instr.add(entryLabel);
-        instr.add(new IntInstruction(3 ));
-        instr.addAll(body.generate(procScope));
-
-        instr.add(new RetInstruction());
-        return instr;
-    }
 }

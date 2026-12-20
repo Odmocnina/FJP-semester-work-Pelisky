@@ -4,6 +4,7 @@ import cz.zcu.codegen.buildInMethods.ReadGenerator;
 import cz.zcu.codegen.buildInMethods.WriteLnGenerator;
 import cz.zcu.codegen.instructions.*;
 import cz.zcu.exceptions.IncorrectNumberOfArugumentsException;
+import cz.zcu.exceptions.NotCallableException;
 import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.exceptions.UnknownSymbolException;
 import cz.zcu.symboltable.Symbol;
@@ -88,7 +89,7 @@ public class CallNode implements IAstNodeExpression {
 
         // if the call isn't to function or procedure throw exception
         if (symbol.stype() != Symbol.SymbolType.PROCEDURES && symbol.stype() != Symbol.SymbolType.FUNCTION) {
-            throw new Exception("'" + this.identifierName + "' is not a procedure or function");
+            throw new NotCallableException(this.identifierName);
         }
 
         // check for correct number of parameters for the function
