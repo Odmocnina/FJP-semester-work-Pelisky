@@ -1,9 +1,10 @@
 package cz.zcu.ast.nodes;
 
 
-import cz.zcu.codegen.instructions.Instruction;
-import cz.zcu.codegen.instructions.StoreInstruction;
+import cz.zcu.codegen.instructions.*;
+import cz.zcu.exceptions.IncorrectOperatorException;
 import cz.zcu.exceptions.NotImplementedException;
+import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 
@@ -47,11 +48,11 @@ public class ArrayAssignNode extends AssignNode {
 		Symbol symbol = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.identifierName);
 		// symbol cannot be null due to parent check
 		if (symbol.stype() != Symbol.SymbolType.ARRAY) {
-			throw new RuntimeException("Array assign node somehow got something that's not an array (this shouldn't happen)");
+			throw new IncorrectOperatorException("Only arrays can be assigned to");
 		}
 
-		if (!(offset instanceof IntegerNode)) {
-			throw new NotImplementedException("Array offsets as non-literal types");
+		if (offset.getExpressionResultType() != Symbol.VarType.INT) {
+			throw new TypeMismatchException(Symbol.VarType.INT.name(), this.offset.getExpressionResultType().name());
 		}
 
 		// TODO: check offset
@@ -66,9 +67,21 @@ public class ArrayAssignNode extends AssignNode {
 	@Override
 	public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
 		// generate code for the expression on the right side of the assignment
-		int offset = ((IntegerNode)this.offset).value;
-		var instr = new ArrayList<>(expression.generate(tableOfCurrentScope));
-		instr.add(new StoreInstruction(0, SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.identifierName).address()+offset));
-		return instr;
+		var s = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.identifierName);
+		if (this.offset instanceof IntegerNode i) {
+			int offset = i.value;
+			var instr = new ArrayList<>(expression.generate(tableOfCurrentScope));
+			instr.add(new StoreInstruction(0, s.address()+offset));
+			return instr;
+		} else {
+			var instr = new ArrayList<>(expression.generate(tableOfCurrentScope));
+			instr.add(new LitInstruction(0)); // level for DLOD
+			instr.add(new LitInstruction(s.address()));
+			instr.addAll(this.offset.generate(tableOfCurrentScope));
+			instr.add(new OperationInstruction(OperationPar.OPS.ADD)); // final address for DLOD
+			instr.add(new DStorInstruction());
+			return instr;
+		}
+
 	}
 }

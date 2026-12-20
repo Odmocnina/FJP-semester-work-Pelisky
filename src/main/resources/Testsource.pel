@@ -1,7 +1,6 @@
 Program HelloWorld;
 
 Const {
-	int f := +(2, -(10, 2), *(2, +(1, 1)));
 }
 
 Procedures {
@@ -11,5 +10,8 @@ Functions {
 }
 
 Code {
-	var int a := f;
+	var array-int-2 a := [0, 1];
+	for (i: 0 -> 2) do {
+		a[i] := +(a[i], 1);
+	}
 }

@@ -27,10 +27,9 @@ class ArrayAssignNodeTest {
     }
 
     @Test
-    void variableIndexIsNotImplementedYet() {
-        var e = assertThrows(RuntimeException.class, () -> TestCompiler.compile(TestCompiler.program(
+    void variableIndexIsImplemented() {
+        var e = assertDoesNotThrow(() -> TestCompiler.compile(TestCompiler.program(
                 "var array-int-2 a := [1, 2];\nvar int i := 1;\na[i] := 5;")));
-        assertInstanceOf(NotImplementedException.class, e.getCause());
     }
 
 }
