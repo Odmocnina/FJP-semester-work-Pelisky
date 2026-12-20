@@ -187,7 +187,7 @@ public class OperationNode implements IAstNodeExpression {
 	@Override
 	public ExpressionResult getResult() throws NotConstexprException {
 		var exprs = this.operands.stream().map(IAstNodeExpression::getResult).toList();
-		var useInts = getExpressionResultType() == Symbol.VarType.INT;
+		var useInts = this.operands.getFirst().getExpressionResultType() == Symbol.VarType.INT;
 		return switch (this.operator) {
 			// Arithmetic
 			case "+" -> ExpressionResult.calculateNumeric(exprs, Integer::sum, Double::sum, useInts);
