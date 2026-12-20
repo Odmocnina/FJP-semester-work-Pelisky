@@ -1,6 +1,7 @@
 Program HelloWorld;
 
 Const {
+	str s := "ASD";
 }
 
 Procedures {
@@ -10,8 +11,4 @@ Functions {
 }
 
 Code {
-	var array-int-2 a := [0, 1];
-	for (i: 0 -> 2) do {
-		a[i] := +(a[i], 1);
-	}
 }

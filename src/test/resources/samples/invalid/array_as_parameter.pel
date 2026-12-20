@@ -1,0 +1,7 @@
+Program ArrayParameter;
+Procedures { 
+	PZ (FG :array-real-67) {
+	}
+}
+Code { 
+} 
