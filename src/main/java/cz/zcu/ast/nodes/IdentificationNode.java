@@ -1,7 +1,9 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.ast.ExpressionResult;
 import cz.zcu.codegen.instructions.Instruction;
 import cz.zcu.codegen.instructions.LodInstruction;
+import cz.zcu.exceptions.NotConstexprException;
 import cz.zcu.exceptions.UnknownSymbolException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
@@ -76,9 +78,10 @@ public class IdentificationNode implements IAstNodeExpression {
 
 	@Override
 	public Symbol.VarType getExpressionResultType() {
-		// arrays by themselves do not usually work
-		if (this.symbol.stype() == Symbol.SymbolType.ARRAY) {
-			return Symbol.VarType.VOID;
+		// raw use of arrays of ints results in a string
+		if (this.symbol.stype() == Symbol.SymbolType.ARRAY ||
+				((this.symbol.stype() == Symbol.SymbolType.CONSTANT) && (this.symbol.value() instanceof IAstNodeArrayLit) && (this.symbol.vtype() == Symbol.VarType.INT))) {
+			return Symbol.VarType.STR;
 		}
 		return this.symbol.vtype();
 	}
@@ -93,5 +96,15 @@ public class IdentificationNode implements IAstNodeExpression {
 			throw new RuntimeException("ID node symbol required before analysis");
 		}
 		return this.symbol;
+	}
+
+	@Override
+	public ExpressionResult getResult() throws NotConstexprException {
+		if (this.symbol.stype() == Symbol.SymbolType.CONSTANT) {
+			if (this.symbol.value() instanceof IAstNodeExpression e) {
+				return e.getResult();
+			}
+		}
+		return IAstNodeExpression.super.getResult();
 	}
 }

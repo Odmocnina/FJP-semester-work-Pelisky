@@ -1,0 +1,12 @@
+Program concattest;
+
+Const {
+    str s := "ABC";
+    array-int-3 a := s;
+	str r := .(s, a);
+}
+
+Code {
+	var array-int-2 d := .("A", "B");
+	var array-int-8 l := .(r, d);
+}

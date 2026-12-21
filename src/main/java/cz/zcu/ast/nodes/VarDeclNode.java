@@ -5,6 +5,7 @@ import cz.zcu.codegen.instructions.StoreInstruction;
 import cz.zcu.exceptions.*;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
+import cz.zcu.utils.ArrayType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -85,11 +86,7 @@ public class VarDeclNode implements IAstNode {
         // +3 since the first three spots are always reserved
         try {
             if (this.type.startsWith("array")) {
-                var parts = this.type.split("-");
-                if (parts.length != 3) {
-                    throw new RuntimeException(String.format("Invalid array type '%s', this shouldn't happen", this.type));
-                }
-                var expsize = Integer.parseInt(parts[2]);
+                var arrtype = ArrayType.ParseType(this.type);
                 // find out if the initializer is a string constant and use that for creating the symbol entry instead of the variable
                 if (this.expression instanceof IdentificationNode id) {
                     var sym = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, id.name);
@@ -109,18 +106,17 @@ public class VarDeclNode implements IAstNode {
                 }
                 // check if initializer is actually valid and create symbol
                 if (this.expression instanceof IAstNodeArrayLit arr) {
-                    if ((arr.getSize() != 0) && (arr.getSize() != expsize)) {
+                    if (arrtype.type() != arr.getExpressionResultType() && !(arrtype.type() == Symbol.VarType.INT && arr.getExpressionResultType() == Symbol.VarType.STR)) {
+                        throw new TypeMismatchException(arrtype.type().name(), arr.getExpressionResultType().name());
+                    }
+                    if (arrtype.length() != arr.getSize()) {
                         throw new IncorrectNumberOfArugumentsException(this.name);
                     }
-                    var exptype = Symbol.VarType.valueOf(parts[1].toUpperCase());
-                    if (exptype != arr.getExpressionResultType()) {
-                        throw new TypeMismatchException(exptype.name(), arr.getExpressionResultType().name());
-                    }
                     SymbolTable.SYMBOL_TABLE.putSymbol(tableOfCurrentScope,
-                            new Symbol(this.name, Symbol.SymbolType.ARRAY, Symbol.VarType.valueOf(parts[1].toUpperCase()),
+                            new Symbol(this.name, Symbol.SymbolType.ARRAY, arrtype.type(),
                                     tableOfCurrentScope.getLocalVariableCount()
                                             + SymbolTable.FIRST_VARIABLE_ADDRESS,
-                                    new IntegerNode(expsize)));
+                                    new IntegerNode(arrtype.length())));
                 } else {
                     throw new InvalidInitializerException("Arrays can only be initialized with array or string literals");
                 }

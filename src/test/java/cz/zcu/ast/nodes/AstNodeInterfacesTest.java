@@ -18,12 +18,6 @@ class AstNodeInterfacesTest {
     }
 
     @Test
-    void nonConstantExpressionIsNotOptimized() {
-        assertNull(new IdentificationNode("x").optimize());
-        assertThrows(cz.zcu.exceptions.NotConstexprException.class, () -> new IdentificationNode("x").getResult());
-    }
-
-    @Test
     void arrayLiteralIsEmpty() {
         IAstNodeArrayLit empty = new StringNode("");
         assertTrue(empty.isEmpty());

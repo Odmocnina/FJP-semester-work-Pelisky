@@ -1,0 +1,5 @@
+Program ArrayWrongTypeStr;
+// Make sure that strings do not get merged into something other than int
+Code {
+	var array-bool-3 a := "ABC";
+}

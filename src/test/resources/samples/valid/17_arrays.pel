@@ -4,10 +4,12 @@ Code {
     var array-int-3 numbers := [1, 2, 3];
     var array-real-2 reals := [1.5, 2.5];
     var array-bool-2 flags := [true, false];
+    var array-int-3 text := "HEY";
     var int i := 1;
 
     numbers[0] := 10;
     numbers[i] := +(numbers[i], 5);
+    text[2] := 65; // 'A'
 
     writeln(numbers[0]);    // 10
     writeln(numbers[1]);    // 7

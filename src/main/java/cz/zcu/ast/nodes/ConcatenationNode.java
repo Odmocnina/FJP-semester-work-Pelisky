@@ -24,7 +24,6 @@ public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit
 	 **/
 	public ConcatenationNode(List<IAstNodeExpression> operands) {
 		super(".", operands);
-		this.operands = operands;
 	}
 
 	@Override
@@ -62,6 +61,16 @@ public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit
 
 	@Override
 	public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
+		// optimize, required for correct operation
+		for (int i = 0; i < operands.size(); i++) {
+			var op = operands.get(i);
+			op.analyze(tableOfCurrentScope);
+			IAstNodeExpression tmp = op.optimize();
+			if (tmp != null) {
+				operands.set(i , tmp);
+			}
+		}
+
 		super.analyze(tableOfCurrentScope);
 	}
 

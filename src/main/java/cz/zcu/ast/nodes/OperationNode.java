@@ -32,7 +32,7 @@ public class OperationNode implements IAstNodeExpression {
 	/**
 	 * list of parameters for the operations
 	 **/
-	public List<? extends IAstNodeExpression> operands;
+	public List<IAstNodeExpression> operands;
 
 	/**
 	 * Creates a new operation node with the given operator and list of operands.
@@ -40,7 +40,7 @@ public class OperationNode implements IAstNodeExpression {
 	 * @param operator the operator for this operation node
 	 * @param operands the list of operands for this operation node
 	 **/
-	public OperationNode(String operator, List<? extends IAstNodeExpression> operands) {
+	public OperationNode(String operator, List<IAstNodeExpression> operands) {
 		this.operator = operator;
 		this.operands = operands;
 	}
