@@ -1,5 +1,18 @@
 // arrays: initialization, writing to and reading from an element
 Program Arrays;
+Const {
+	str a := "ABC";
+	array-bool-4 b := [false, false, false, false];
+}
+
 Code {
-    var int a := +(10, 20);
+    var array-int-2 c := [1, 2];
+    var int z := 0;
+    z := len(a);
+    z := len(b);
+    z := len(c);
+
+	for (H: 0 -> len(c)) do {
+		c[H] := 10;
+	}
 }

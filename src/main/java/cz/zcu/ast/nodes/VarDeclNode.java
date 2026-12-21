@@ -78,7 +78,7 @@ public class VarDeclNode implements IAstNode {
         // check if the expression is correct
         if (this.expression != null) {
             this.expression.analyze(tableOfCurrentScope);
-            var tmp = this.expression.optimize();
+            var tmp = this.expression.optimize(tableOfCurrentScope);
             if (tmp != null) {
                 this.expression = tmp;
             }

@@ -65,11 +65,11 @@ public class UnaryMinusNode implements IAstNodeExpression {
     }
 
     @Override
-    public ExpressionResult getResult() throws NotConstexprException {
+    public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
         if (this.expression.getExpressionResultType() == Symbol.VarType.INT) {
-            return new ExpressionResult(this.expression.getResult().integer() * -1);
+            return new ExpressionResult(this.expression.getResult(scope).integer() * -1);
         } else if (this.expression.getExpressionResultType() == Symbol.VarType.REAL) {
-            return new ExpressionResult(this.expression.getResult().real() * -1);
+            return new ExpressionResult(this.expression.getResult(scope).real() * -1);
         } else {
             throw new RuntimeException("UnaryMinusNode was not analyzed before asked to provide results");
         }

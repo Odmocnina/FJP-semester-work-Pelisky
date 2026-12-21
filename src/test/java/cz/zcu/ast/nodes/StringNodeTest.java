@@ -20,7 +20,7 @@ class StringNodeTest {
         assertEquals(2, node.getSize());
         assertEquals('a', assertInstanceOf(IntegerNode.class, node.getElements().get(0)).value);
         assertEquals(Symbol.VarType.STR, node.getExpressionResultType());
-        assertEquals("ab", node.getResult().str());
+        assertEquals("ab", node.getResult(null).str());
     }
 
     @Test

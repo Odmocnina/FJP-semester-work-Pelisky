@@ -65,7 +65,7 @@ public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit
 		for (int i = 0; i < operands.size(); i++) {
 			var op = operands.get(i);
 			op.analyze(tableOfCurrentScope);
-			IAstNodeExpression tmp = op.optimize();
+			IAstNodeExpression tmp = op.optimize(tableOfCurrentScope);
 			if (tmp != null) {
 				operands.set(i , tmp);
 			}
@@ -120,7 +120,7 @@ public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit
 	}
 
 	@Override
-	public ExpressionResult getResult() throws NotConstexprException {
-		return new ExpressionResult(operands.stream().map(IAstNodeExpression::getResult).map(ExpressionResult::str).collect(Collectors.joining()));
+	public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
+		return new ExpressionResult(operands.stream().map(e -> e.getResult(scope)).map(ExpressionResult::str).collect(Collectors.joining()));
 	}
 }

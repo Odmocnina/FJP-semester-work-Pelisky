@@ -58,7 +58,7 @@ class OperationNodeTest {
 
     @Test
     void constantFoldingOfArithmetic() {
-        assertEquals(5, op("+", new IntegerNode(2), new IntegerNode(3)).getResult().integer());
+        assertEquals(5, op("+", new IntegerNode(2), new IntegerNode(3)).getResult(null).integer());
     }
 
     @Test
@@ -70,7 +70,7 @@ class OperationNodeTest {
     void constantFoldingOfComparison() throws Exception {
         var less = op("<", new IntegerNode(1), new IntegerNode(2));
         less.analyze(TestCompiler.freshScope());
-        assertTrue(less.getResult().bool());
+        assertTrue(less.getResult(null).bool());
     }
 
 }

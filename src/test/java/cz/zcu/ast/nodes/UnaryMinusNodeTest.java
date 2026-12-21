@@ -20,8 +20,8 @@ class UnaryMinusNodeTest {
         var minus = new UnaryMinusNode(new IntegerNode(5));
         minus.analyze(TestCompiler.freshScope());
         assertEquals(Symbol.VarType.INT, minus.getExpressionResultType());
-        assertEquals(-5, minus.getResult().integer());
-        assertEquals(-1.5, new UnaryMinusNode(new RealNode(1.5)).getResult().real(), 1e-9);
+        assertEquals(-5, minus.getResult(null).integer());
+        assertEquals(-1.5, new UnaryMinusNode(new RealNode(1.5)).getResult(null).real(), 1e-9);
     }
 
     @Test

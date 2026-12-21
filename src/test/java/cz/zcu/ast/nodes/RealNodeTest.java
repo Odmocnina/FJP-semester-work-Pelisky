@@ -23,7 +23,7 @@ class RealNodeTest {
 
     @Test
     void constantValue() {
-        assertEquals(3.14, new RealNode(3.14).getResult().real(), 1e-9);
+        assertEquals(3.14, new RealNode(3.14).getResult(null).real(), 1e-9);
     }
 
 }

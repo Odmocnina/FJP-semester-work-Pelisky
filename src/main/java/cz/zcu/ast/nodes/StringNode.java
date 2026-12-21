@@ -81,7 +81,7 @@ public class StringNode implements IAstNodeArrayLit {
 	}
 
 	@Override
-	public ExpressionResult getResult() throws NotConstexprException {
+	public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
 		return new ExpressionResult(this.value);
 	}
 }

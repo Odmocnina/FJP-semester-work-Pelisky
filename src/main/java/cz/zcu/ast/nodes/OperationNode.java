@@ -185,8 +185,8 @@ public class OperationNode implements IAstNodeExpression {
 	}
 
 	@Override
-	public ExpressionResult getResult() throws NotConstexprException {
-		var exprs = this.operands.stream().map(IAstNodeExpression::getResult).toList();
+	public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
+		var exprs = this.operands.stream().map(e -> e.getResult(scope)).toList();
 		var useInts = this.operands.getFirst().getExpressionResultType() == Symbol.VarType.INT;
 		return switch (this.operator) {
 			// Arithmetic

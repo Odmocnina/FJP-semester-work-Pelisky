@@ -1,12 +1,11 @@
 package cz.zcu.ast.nodes;
 
+import cz.zcu.ast.ExpressionResult;
+import cz.zcu.codegen.buildInMethods.LenGenerator;
 import cz.zcu.codegen.buildInMethods.ReadGenerator;
 import cz.zcu.codegen.buildInMethods.WriteLnGenerator;
 import cz.zcu.codegen.instructions.*;
-import cz.zcu.exceptions.IncorrectNumberOfArugumentsException;
-import cz.zcu.exceptions.NotCallableException;
-import cz.zcu.exceptions.TypeMismatchException;
-import cz.zcu.exceptions.UnknownSymbolException;
+import cz.zcu.exceptions.*;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;
 import cz.zcu.utils.Constants;
@@ -63,12 +62,31 @@ public class CallNode implements IAstNodeExpression {
                 }
                 // read() has no arguments to analyze, it only needs the type set by the assignment / declaration
                 if (readTargetType == null) {
-                    throw new Exception("'" + identifierName + "()' can only be used as the right side of an assignment or declaration");
+                    throw new CompilerException("'" + identifierName + "()' can only be used as the right side of an assignment or declaration");
                 }
                 // only these types can be read (same as the ones WriteLn can print)
                 if (readTargetType != Symbol.VarType.INT && readTargetType != Symbol.VarType.REAL
                         && readTargetType != Symbol.VarType.BOOL) {
-                    throw new Exception("'" + identifierName + "()' cannot read a value of type " + readTargetType.name());
+                    throw new CompilerException("'" + identifierName + "()' cannot read a value of type " + readTargetType.name());
+                }
+                return;
+            } else if (Constants.LEN_PROC.equals(this.identifierName)) {
+                if (arguments.size() != 1) {
+                    throw new IncorrectNumberOfArugumentsException("'" + identifierName + "' expects 1 argument, got " + arguments.size());
+                }
+                var arg = arguments.getFirst();
+                if (arg instanceof IAstNodeArrayLit) {
+                } else if (arg instanceof IdentificationNode n){
+                    var s = SymbolTable.SYMBOL_TABLE.getSymbol(scope, n.name);
+                    if (s == null) {
+                        throw new UnknownSymbolException(n.name);
+                    }
+                    if (s.vtype() == Symbol.VarType.STR || (s.stype() == Symbol.SymbolType.ARRAY) || (s.stype() == Symbol.SymbolType.CONSTANT && s.value() instanceof IAstNodeArrayLit)) {
+                    } else {
+                        throw new CompilerException("Len operator can only be used on non-scalar types");
+                    }
+                } else {
+                    throw new CompilerException("Len operator can only be used on non-scalar types");
                 }
                 return;
             } else {
@@ -148,11 +166,13 @@ public class CallNode implements IAstNodeExpression {
         ArrayList<Instruction<? extends Instruction.Par>> instr = new ArrayList<>();
         // in case of build in functions - WriteLn, ReadLn
         if (SemanticHelper.isBuiltIn(this.identifierName)) {
-            if (!isRead()) {
+            if (isRead()) {
+                instr.addAll(ReadGenerator.generateRead(this, BlockNode.getFrameTempAddress()));
+            } else if (Constants.LEN_PROC.equals(this.identifierName)) {
+				instr.add(LenGenerator.generateLenOperator(arguments.getFirst(), scope));
+            } else {
                 instr.addAll(WriteLnGenerator.generateWriteLn(arguments.getFirst(), scope,
                         BlockNode.getFrameTempAddress()));
-            } else {
-                instr.addAll(ReadGenerator.generateRead(this, BlockNode.getFrameTempAddress()));
             }
             return instr;
         }
@@ -192,7 +212,17 @@ public class CallNode implements IAstNodeExpression {
     public Symbol.VarType getExpressionResultType() {
         if (isRead()) {
             return readTargetType;
+        } else if (Constants.LEN_PROC.equals(this.identifierName)) {
+            return Symbol.VarType.INT;
         }
         return SymbolTable.SYMBOL_TABLE.getSymbol(this.identifierName).vtype();
+    }
+
+    @Override
+    public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
+        if (Constants.LEN_PROC.equals(this.identifierName)) {
+            return new ExpressionResult(LenGenerator.getLen(this.arguments.getFirst(), scope));
+        }
+        throw new NotConstexprException("Only the len operator can be optimized");
     }
 }

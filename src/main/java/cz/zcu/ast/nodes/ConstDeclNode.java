@@ -77,7 +77,7 @@ public class ConstDeclNode implements IAstNode {
         // necessary to check if something isn't changing it
         var resexpression = this.expression;
         try {
-            var tmp = this.expression.optimize();
+            var tmp = this.expression.optimize(globalScope);
             if (tmp != null) {
                 resexpression = tmp;
             }

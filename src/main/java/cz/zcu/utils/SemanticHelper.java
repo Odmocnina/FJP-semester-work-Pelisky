@@ -63,7 +63,8 @@ public class SemanticHelper {
      **/
     public static boolean isBuiltIn(String identifierName) {
         return identifierName.equalsIgnoreCase(Constants.READ_PROC)
-                || identifierName.equalsIgnoreCase(Constants.WRITE_PROC);
+                || identifierName.equalsIgnoreCase(Constants.WRITE_PROC)
+                || identifierName.equalsIgnoreCase(Constants.LEN_PROC);
     }
 
 

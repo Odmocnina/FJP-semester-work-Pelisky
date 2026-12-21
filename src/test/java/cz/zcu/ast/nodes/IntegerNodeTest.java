@@ -24,8 +24,8 @@ class IntegerNodeTest {
     @Test
     void constantValue() {
         var node = new IntegerNode(-3);
-        assertEquals(-3, node.getResult().integer());
-        assertEquals(-3, assertInstanceOf(IntegerNode.class, node.optimize()).value);
+        assertEquals(-3, node.getResult(null).integer());
+        assertEquals(-3, assertInstanceOf(IntegerNode.class, node.optimize(null)).value);
     }
 
 }

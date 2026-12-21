@@ -99,12 +99,12 @@ public class IdentificationNode implements IAstNodeExpression {
 	}
 
 	@Override
-	public ExpressionResult getResult() throws NotConstexprException {
+	public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
 		if (this.symbol.stype() == Symbol.SymbolType.CONSTANT) {
 			if (this.symbol.value() instanceof IAstNodeExpression e) {
-				return e.getResult();
+				return e.getResult(scope);
 			}
 		}
-		return IAstNodeExpression.super.getResult();
+		return IAstNodeExpression.super.getResult(scope);
 	}
 }

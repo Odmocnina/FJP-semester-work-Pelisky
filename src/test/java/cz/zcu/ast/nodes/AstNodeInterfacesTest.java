@@ -14,7 +14,7 @@ class AstNodeInterfacesTest {
 
     @Test
     void statementsAreNotOptimized() {
-        assertNull(new AssignNode("x", new IntegerNode(1)).optimize());
+        assertNull(new AssignNode("x", new IntegerNode(1)).optimize(null));
     }
 
     @Test

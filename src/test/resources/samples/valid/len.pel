@@ -1,0 +1,17 @@
+Program validLen;
+Const {
+	str a := "ABC";
+	array-bool-4 b := [false, false, false, false];
+}
+
+Code {
+    var array-int-2 c := [1, 2];
+    var int z := 0;
+    z := len(a);
+    z := len(b);
+    z := len(c);
+
+	for (H: 0 -> len(c)) do {
+		c[H] := 10;
+	}
+}

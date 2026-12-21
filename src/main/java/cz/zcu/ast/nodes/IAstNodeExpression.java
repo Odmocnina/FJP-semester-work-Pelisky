@@ -3,6 +3,7 @@ package cz.zcu.ast.nodes;
 import cz.zcu.ast.ExpressionResult;
 import cz.zcu.exceptions.NotConstexprException;
 import cz.zcu.symboltable.Symbol;
+import cz.zcu.symboltable.SymbolTable;
 
 public interface IAstNodeExpression extends IAstNode {
 	/**
@@ -21,15 +22,15 @@ public interface IAstNodeExpression extends IAstNode {
 	 * @return Result of this expression.
 	 * @throws NotConstexprException If the contents of this expression cannot be evaluated at compile time.
 	 */
-	default ExpressionResult getResult() throws NotConstexprException {
+	default ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
 		throw new NotConstexprException("Default for expression nodes " + this.getClass().getCanonicalName());
 	}
 
 	@Override
-	default IAstNodeExpression optimize() {
+	default IAstNodeExpression optimize(SymbolTable.Scope scope) {
 		IAstNodeExpression result;
 		try {
-			ExpressionResult expressionResult = getResult();
+			ExpressionResult expressionResult = getResult(scope);
 			var exprrestype = getExpressionResultType();
 			result = switch (exprrestype) {
 				case VOID -> null;

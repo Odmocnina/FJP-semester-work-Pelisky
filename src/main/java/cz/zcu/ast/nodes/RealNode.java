@@ -59,7 +59,7 @@ public class RealNode implements IAstNodeExpression {
 	}
 
 	@Override
-	public ExpressionResult getResult() throws NotConstexprException {
+	public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
 		return new ExpressionResult(value);
 	}
 }

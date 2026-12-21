@@ -24,7 +24,7 @@ class BooleanNodeTest {
     @Test
     void typeAndValue() {
         assertEquals(Symbol.VarType.BOOL, new BooleanNode(true).getExpressionResultType());
-        assertTrue(new BooleanNode(true).getResult().bool());
+        assertTrue(new BooleanNode(true).getResult(null).bool());
     }
 
 }

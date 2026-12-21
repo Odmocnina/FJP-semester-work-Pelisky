@@ -58,7 +58,7 @@ public class IntegerNode implements IAstNodeExpression {
 	}
 
 	@Override
-	public ExpressionResult getResult() {
+	public ExpressionResult getResult(SymbolTable.Scope scope) {
 		return new ExpressionResult(this.value);
 	}
 }

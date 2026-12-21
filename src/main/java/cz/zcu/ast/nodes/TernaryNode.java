@@ -127,7 +127,7 @@ public class TernaryNode implements IAstNodeExpression {
     }
 
     @Override
-    public ExpressionResult getResult() throws NotConstexprException {
-        return this.condition.getResult().bool() ? this.trueExpr.getResult() : this.falseExpr.getResult();
+    public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
+        return this.condition.getResult(scope).bool() ? this.trueExpr.getResult(scope) : this.falseExpr.getResult(scope);
     }
 }

@@ -32,7 +32,7 @@ class TernaryNodeTest {
         var t = new TernaryNode(new BooleanNode(false), new IntegerNode(2), new IntegerNode(3));
         t.analyze(TestCompiler.freshScope());
         assertEquals(Symbol.VarType.INT, t.getExpressionResultType());
-        assertEquals(3, t.getResult().integer());
+        assertEquals(3, t.getResult(null).integer());
     }
 
     @Test

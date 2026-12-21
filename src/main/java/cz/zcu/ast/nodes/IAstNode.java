@@ -35,7 +35,7 @@ public interface IAstNode {
 	 *
 	 * @return Optionally a new node to replace this one with.
 	 */
-	default IAstNode optimize() {
+	default IAstNode optimize(SymbolTable.Scope scope) {
 		return null;
 	}
 }

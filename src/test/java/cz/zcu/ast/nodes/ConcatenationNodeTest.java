@@ -23,7 +23,7 @@ class ConcatenationNodeTest {
         var concat = new ConcatenationNode(new ArrayList<>(List.of(new StringNode("ab"), new StringNode("cde"))));
         assertEquals(5, concat.getSize());
         assertEquals(Symbol.VarType.STR, concat.getExpressionResultType());
-        assertEquals("abcde", concat.getResult().str());
+        assertEquals("abcde", concat.getResult(null).str());
     }
 
     @Test
