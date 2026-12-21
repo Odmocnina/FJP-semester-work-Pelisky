@@ -78,6 +78,10 @@ public class VarDeclNode implements IAstNode {
         // check if the expression is correct
         if (this.expression != null) {
             this.expression.analyze(tableOfCurrentScope);
+            var tmp = this.expression.optimize();
+            if (tmp != null) {
+                this.expression = tmp;
+            }
         }
 
         if (SymbolTable.SYMBOL_TABLE.getSymbolLocalOnly(tableOfCurrentScope, this.name) != null) {
