@@ -76,6 +76,10 @@ public class IdentificationNode implements IAstNodeExpression {
 
 	@Override
 	public Symbol.VarType getExpressionResultType() {
+		// arrays by themselves do not usually work
+		if (this.symbol.stype() == Symbol.SymbolType.ARRAY) {
+			return Symbol.VarType.VOID;
+		}
 		return this.symbol.vtype();
 	}
 
