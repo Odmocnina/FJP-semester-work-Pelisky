@@ -52,11 +52,22 @@ public class IntegerNode implements IAstNodeExpression {
 		return List.of(new LitInstruction(this.value));
     }
 
+    /**
+     * Returns the type of the expression result.
+     *
+     * @return always {@code INT}
+     **/
 	@Override
 	public Symbol.VarType getExpressionResultType() {
 		return Symbol.VarType.INT;
 	}
 
+    /**
+     * Returns the value of the integer, which is always known at compile time.
+     *
+     * @param scope not used, the value does not depend on the scope
+     * @return result with the integer value
+     **/
 	@Override
 	public ExpressionResult getResult(SymbolTable.Scope scope) {
 		return new ExpressionResult(this.value);

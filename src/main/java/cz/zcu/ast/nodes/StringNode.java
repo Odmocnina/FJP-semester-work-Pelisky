@@ -61,11 +61,21 @@ public class StringNode implements IAstNodeArrayLit {
 		return instr;
 	}
 
+	/**
+	 * Returns the length of the string.
+	 *
+	 * @return number of characters in the string
+	 **/
 	@Override
 	public int getSize() {
 		return value.length();
 	}
 
+	/**
+	 * Returns the characters of the string as individual elements, so that it can be handled like an array.
+	 *
+	 * @return unmodifiable list of nodes with the numeric codes of the characters
+	 **/
 	@Override
 	public List<IAstNodeExpression> getElements() {
 		var instr = new ArrayList<IAstNodeExpression>();
@@ -75,11 +85,23 @@ public class StringNode implements IAstNodeArrayLit {
 		return Collections.unmodifiableList(instr);
 	}
 
+	/**
+	 * Returns the type of the expression result.
+	 *
+	 * @return {@code VOID} if the string is empty, otherwise {@code STR}
+	 **/
 	@Override
 	public Symbol.VarType getExpressionResultType() {
 		return isEmpty() ? Symbol.VarType.VOID : Symbol.VarType.STR;
 	}
 
+	/**
+	 * Returns the value of the string, which is always known at compile time.
+	 *
+	 * @param scope not used, the value does not depend on the scope
+	 * @return result with the value of the string
+	 * @throws NotConstexprException never thrown here, declared only because of the overridden method
+	 **/
 	@Override
 	public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
 		return new ExpressionResult(this.value);

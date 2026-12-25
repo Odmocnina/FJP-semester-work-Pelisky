@@ -17,9 +17,21 @@ import java.util.List;
  * @version 1.0
  ******************************************/
 public final class LenGenerator {
+
+	/**
+	 *  Private constructor, the class only contains static methods and should not be instantiated
+	 **/
 	private LenGenerator() {
 	}
 
+	/**
+	 * Generates an instruction that loads the length of the given argument.
+	 * The length is determined at compile time.
+	 *
+	 * @param arg   argument of the len() function
+	 * @param scope scope in which to start looking for the symbol if the argument is an identifier
+	 * @return instruction with the length as a literal, or {@code null} if the length cannot be determined
+	 **/
 	public static LitInstruction generateLenOperator(IAstNodeExpression arg, SymbolTable.Scope scope) {
 		var res = getLen(arg, scope);
 		if (res == -1) {
@@ -30,6 +42,13 @@ public final class LenGenerator {
 		}
 	}
 
+	/**
+	 * Determines the length of the given array or string at compile time.
+	 *
+	 * @param arg   array literal or identifier whose length is requested
+	 * @param scope scope in which to start looking for the symbol if the argument is an identifier
+	 * @return length of the argument, or {@code -1} if it cannot be determined
+	 **/
 	public static int getLen(IAstNodeExpression arg, SymbolTable.Scope scope) {
 		int res = -1;
 		if (arg instanceof IAstNodeArrayLit l) {

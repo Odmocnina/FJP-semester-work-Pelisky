@@ -59,11 +59,25 @@ public class UnaryMinusNode implements IAstNodeExpression {
         return instr;
     }
 
+    /**
+     * Returns the type of the result, which is the same as the type of the negated expression.
+     *
+     * @return type of the expression result
+     **/
     @Override
     public Symbol.VarType getExpressionResultType() {
         return this.expression.getExpressionResultType();
     }
 
+    /**
+     * Evaluates the expression at compile time and negates its value.
+     *
+     * @param scope scope in which the expression is evaluated
+     * @return result with the negated value
+     * @throws NotConstexprException if the expression cannot be evaluated at compile time
+     * @throws RuntimeException      if the type of the expression is neither INT nor REAL,
+     *                               e.g. because the node has not been analyzed yet
+     **/
     @Override
     public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
         if (this.expression.getExpressionResultType() == Symbol.VarType.INT) {

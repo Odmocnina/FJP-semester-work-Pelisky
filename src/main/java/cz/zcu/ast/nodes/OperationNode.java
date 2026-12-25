@@ -88,22 +88,40 @@ public class OperationNode implements IAstNodeExpression {
 		}
 	}
 
-	// only ever takes two args, except for the '!'
+	/**
+	 * Checks whether the operator is a comparison or logical one. These take exactly two operands,
+	 * except for {@code !}, which takes one and is handled separately.
+	 *
+	 * @return {@code true} if the operator is a comparison or logical operator
+	 **/
 	protected boolean isBinary() {
 		return isComparator() || isLogical();
 	}
 
-	// take numerics only and always 2
+	/**
+	 * Checks whether the operator compares values. Comparators take exactly two numeric operands.
+	 *
+	 * @return {@code true} if the operator is a comparator
+	 **/
 	protected boolean isComparator() {
 		return operator.equals("=") || operator.equals("!=") || operator.equals("<") || operator.equals("<=") || operator.equals(">=") || operator.equals(">");
 	}
 
-	// also take numerics only, but any amount
+	/**
+	 * Checks whether the operator is arithmetic. These take two or more numeric operands,
+	 * only {@code -} can also take one.
+	 *
+	 * @return {@code true} if the operator is arithmetic
+	 **/
 	protected boolean isNumeric() {
 		return operator.equals("+") || operator.equals("-") || operator.equals("*") || operator.equals("/") || operator.equals("%");
 	}
 
-	// take booleans only, again only 2
+	/**
+	 * Checks whether the operator is logical. These take two boolean operands, {@code !} takes only one.
+	 *
+	 * @return {@code true} if the operator is logical
+	 **/
 	protected boolean isLogical() {
 		return operator.equals("&") || operator.equals("|") || operator.equals("!");
 	}
@@ -174,6 +192,13 @@ public class OperationNode implements IAstNodeExpression {
 		return instructions;
 	}
 
+	/**
+	 * Returns the type of the result. Arithmetic operators keep the type of their operands,
+	 * comparison and logical operators return a boolean.
+	 *
+	 * @return type of the expression result
+	 * @throws RuntimeException if the operator is unknown
+	 **/
 	@Override
 	public Symbol.VarType getExpressionResultType() {
 		return switch (operator) {
@@ -184,6 +209,13 @@ public class OperationNode implements IAstNodeExpression {
 		};
 	}
 
+	/**
+	 * Evaluates the operation at compile time.
+	 *
+	 * @param scope scope in which the operands are evaluated
+	 * @return result of the operation
+	 * @throws NotConstexprException if an operand or the operator cannot be evaluated at compile time
+	 **/
 	@Override
 	public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
 		var exprs = this.operands.stream().map(e -> e.getResult(scope)).toList();

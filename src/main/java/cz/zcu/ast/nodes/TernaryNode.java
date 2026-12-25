@@ -126,6 +126,14 @@ public class TernaryNode implements IAstNodeExpression {
         return code;
     }
 
+    /**
+     * Evaluates the ternary expression at compile time.
+     * Only the selected branch is evaluated, so the other one does not have to be a constant expression.
+     *
+     * @param scope scope in which the expression is evaluated
+     * @return result of the true branch if the condition is true, otherwise result of the false branch
+     * @throws NotConstexprException if the condition or the selected branch cannot be evaluated at compile time
+     **/
     @Override
     public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
         return this.condition.getResult(scope).bool() ? this.trueExpr.getResult(scope) : this.falseExpr.getResult(scope);

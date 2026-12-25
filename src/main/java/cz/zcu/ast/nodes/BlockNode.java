@@ -34,6 +34,7 @@ public class BlockNode implements IAstNode {
     /** address of the slots for built-in temporaries reserved by the outermost block of the current frame **/
     private static int frameTempAddress = -1;
 
+    /** Max of needed temp values for build in methods **/
     public static final int BUILTIN_TEMP_VARS_COUNT = Math.max(WriteLnGenerator.TEMP_VARS_COUNT,
                                                                 ReadGenerator.TEMP_VARS_COUNT);
 

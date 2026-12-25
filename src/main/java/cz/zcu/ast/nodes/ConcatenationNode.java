@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
  * This is a node just for one operator so we can hardcode the is* checks in the parent class.
  */
 public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit {
+
 	/**
 	 * Creates a new concatenation node with the given list of operands.
 	 * (Operator is always ".")
@@ -26,6 +27,13 @@ public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit
 		super(".", operands);
 	}
 
+	/**
+	 * Returns the total number of elements of all operands.
+	 * Arrays and strings count with their whole length, scalars count as one element.
+	 * Can only be called after analyze.
+	 *
+	 * @return number of elements after the concatenation
+	 **/
 	@Override
 	public int getSize() {
 		return this.operands.stream().mapToInt(node -> {
@@ -48,17 +56,35 @@ public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit
 		}).sum();
 	}
 
+	/**
+	 * Not supported for concatenation.
+	 *
+	 * @return never returns normally
+	 * @throws NotImplementedException always
+	 **/
 	@Override
 	public List<IAstNodeExpression> getElements() {
 		throw new NotImplementedException("Getting elements from a concat node");
 	}
 
+	/**
+	 * Returns the type of the first operand, analyze checks that all operands have the same type.
+	 *
+	 * @return type of the concatenated values
+	 **/
 	@Override
 	public Symbol.VarType getExpressionResultType() {
 		// should be analyzed first
 		return operands.getFirst().getExpressionResultType();
 	}
 
+	/**
+	 * Analyzes the operands and replaces those that can be evaluated at compile time with literals.
+	 * Then performs the common checks of the parent class.
+	 *
+	 * @param tableOfCurrentScope the current scope for analysis
+	 * @throws Exception if an error occurs during analysis
+	 **/
 	@Override
 	public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
 		// optimize, required for correct operation
@@ -86,7 +112,7 @@ public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit
 	/**
 	 * Always returns false for this operator.
 	 * @return {@code false}
-	 */
+	 **/
 	@Override
 	protected boolean isBinary() {
 		return false;
@@ -95,7 +121,7 @@ public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit
 	/**
 	 * Always returns false for this operator.
 	 * @return {@code false}
-	 */
+	 **/
 	@Override
 	protected boolean isComparator() {
 		return false;
@@ -104,7 +130,7 @@ public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit
 	/**
 	 * Always returns false for this operator.
 	 * @return {@code false}
-	 */
+	 **/
 	@Override
 	protected boolean isLogical() {
 		return false;
@@ -113,12 +139,19 @@ public class ConcatenationNode extends OperationNode implements IAstNodeArrayLit
 	/**
 	 * Always returns false for this operator.
 	 * @return {@code false}
-	 */
+	 **/
 	@Override
 	protected boolean isNumeric() {
 		return false;
 	}
 
+	/**
+	 * Evaluates the concatenation at compile time by joining the string values of all operands.
+	 *
+	 * @param scope scope in which the operands are evaluated
+	 * @return result with the joined string
+	 * @throws NotConstexprException if one of the operands cannot be evaluated at compile time
+	 **/
 	@Override
 	public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
 		return new ExpressionResult(operands.stream().map(e -> e.getResult(scope)).map(ExpressionResult::str).collect(Collectors.joining()));

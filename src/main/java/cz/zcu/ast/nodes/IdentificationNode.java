@@ -23,7 +23,7 @@ public class IdentificationNode implements IAstNodeExpression {
     /** name of variable/function **/
     public String name;
 
-	// so we don't have to worry about scope later
+	/** symbol the name is bound to, set in analyze so that the scope is not needed later **/
 	private Symbol symbol;
 
     /**
@@ -56,7 +56,7 @@ public class IdentificationNode implements IAstNodeExpression {
 	 * generation requirements, this method is empty.
 	 *
 	 * @param tableOfCurrentScope the current scope for code generation
-	 * @return list of instructions that of idetification
+	 * @return list of instructions that of identification
 	 **/
     @Override
     public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
@@ -76,6 +76,12 @@ public class IdentificationNode implements IAstNodeExpression {
 		return List.of(new LodInstruction(s));
     }
 
+	/**
+	 * Returns the type of the symbol. Arrays used directly by their name are treated as strings.
+	 * Can only be called after analyze.
+	 *
+	 * @return {@code STR} for arrays and constant int arrays, otherwise the type of the symbol
+	 **/
 	@Override
 	public Symbol.VarType getExpressionResultType() {
 		// raw use of arrays of ints results in a string
@@ -87,10 +93,12 @@ public class IdentificationNode implements IAstNodeExpression {
 	}
 
 	/**
-	 * Get the symbol that this variable is bound to.
-	 * DO NOT TOUCH, ONLY READ
-	 * @return symbol used for this variable
-	 */
+	 * Returns the symbol that this node is bound to.
+	 * The returned symbol must only be read, never modified!
+	 *
+	 * @return symbol bound to this node
+	 * @throws RuntimeException if the node has not been analyzed yet
+	 **/
 	public Symbol getSymbol() {
 		if (this.symbol == null) {
 			throw new RuntimeException("ID node symbol required before analysis");
@@ -98,6 +106,13 @@ public class IdentificationNode implements IAstNodeExpression {
 		return this.symbol;
 	}
 
+	/**
+	 * Evaluates the identifier at compile time, which is only possible for constants.
+	 *
+	 * @param scope scope in which the value of the constant is evaluated
+	 * @return value of the constant
+	 * @throws NotConstexprException if the value cannot be determined at compile time
+	 **/
 	@Override
 	public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
 		if (this.symbol.stype() == Symbol.SymbolType.CONSTANT) {

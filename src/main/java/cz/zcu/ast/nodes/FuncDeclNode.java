@@ -38,6 +38,13 @@ public class FuncDeclNode extends ProcDeclNode {
         this.parameters.addFirst(new Parameter("return", returnType));
     }
 
+    /**
+     * Registers the function and its return type in the global scope. Called for all procedures and functions
+     * before semantic analysis, so that they can be called before their declaration.
+     *
+     * @throws VariableRedeclarationException if the name is already defined in the global scope
+     * @throws NonScalarException             if the return type is not a scalar type
+     **/
     @Override
     public void declare() {
         var global = SymbolTable.GLOBAL_SCOPE;

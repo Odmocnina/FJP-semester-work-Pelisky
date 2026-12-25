@@ -113,11 +113,21 @@ public class ProcDeclNode implements IAstNodeCallable {
         return instr;
     }
 
+    /**
+     * Returns the parameters of the procedure.
+     *
+     * @return list of the parameters in the order they were declared
+     **/
     @Override
     public List<Parameter> getParams() {
         return this.parameters;
     }
 
+    /**
+     * Returns the address of the procedure, used as the target of the CAL instruction.
+     *
+     * @return parameter with the address of the entry label
+     **/
     @Override
     public AddressPar getLabel() {
         return this.entryLabel.getPar();

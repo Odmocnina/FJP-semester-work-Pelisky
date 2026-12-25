@@ -19,7 +19,9 @@ import java.util.List;
  ********************************************/
 public class ForNode implements IAstNode {
 
+	/** logger used for logging **/
 	private static final Logger logger = LogManager.getLogger();
+
     /** start value **/
     public IAstNodeExpression initExpression;
 

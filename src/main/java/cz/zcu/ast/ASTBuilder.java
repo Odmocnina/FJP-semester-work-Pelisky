@@ -433,7 +433,15 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
         return createOperationNode("-", ctx.argList().expr());
     }
 
-    // Split off so we can merge visting the Minus and other operators
+    /**
+     * Builds an AST node for a prefix operator and its operands.
+     * Split off so that visiting the minus and the other operators can share the same code.
+     *
+     * @param operator text of the operator
+     * @param argsList parse tree contexts of the operands
+     * @return {@link ConcatenationNode} for the {@code .} operator, otherwise a general {@link OperationNode}
+     * @throws RuntimeException if one of the operands is not an expression
+     **/
     private OperationNode createOperationNode(String operator, List<CustomLangParser.ExprContext> argsList) {
         List<IAstNodeExpression> operands = new ArrayList<>();
 
@@ -450,6 +458,7 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
         }
         return new OperationNode(operator, operands);
     }
+
     /**
      * Visits the unary minus in the parse trie and creates the node for
      *
@@ -466,6 +475,13 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
         }
     }
 
+    /**
+     * Builds an AST node for a constant declaration.
+     *
+     * @param ctx parse tree context of the constant declaration
+     * @return node with the type, name and value of the constant
+     * @throws RuntimeException if the value of the constant is not an expression
+     **/
     @Override
     public ConstDeclNode visitConstDecl(CustomLangParser.ConstDeclContext ctx) {
         var tmp = visit(ctx.expr());
@@ -476,6 +492,12 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
         }
     }
 
+    /**
+     * Builds an AST node for a procedure declaration.
+     *
+     * @param ctx parse tree context of the procedure declaration
+     * @return node with the name, parameters and body of the procedure
+     **/
     @Override
     public ProcDeclNode visitProcDecl(CustomLangParser.ProcDeclContext ctx) {
         return new ProcDeclNode(
@@ -484,6 +506,12 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
                 (BlockNode) visit(ctx.block()));
     }
 
+    /**
+     * Builds an AST node for a function declaration.
+     *
+     * @param ctx parse tree context of the function declaration
+     * @return node with the name, parameters, return type and body of the function
+     **/
     @Override
     public FuncDeclNode visitFuncDecl(CustomLangParser.FuncDeclContext ctx) {
         return new FuncDeclNode(
@@ -493,6 +521,13 @@ public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {
                 (BlockNode) visit(ctx.block()));
     }
 
+    /**
+     * Builds an AST node for a return statement.
+     *
+     * @param ctx parse tree context of the return statement
+     * @return node with the returned expression
+     * @throws RuntimeException if the returned value is not an expression
+     **/
     @Override
     public IAstNode visitReturnStat(CustomLangParser.ReturnStatContext ctx) {
         var tmp = visit(ctx.expr());

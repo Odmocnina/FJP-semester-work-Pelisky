@@ -34,11 +34,27 @@ public class ArrayUseNode implements IAstNodeExpression {
 	 */
 	private Symbol.VarType type = null;
 
+	/**
+	 * Creates a new node for accessing an element of an array.
+	 *
+	 * @param name   name of the array being referenced
+	 * @param offset expression used to index into the array
+	 **/
 	public ArrayUseNode(String name, IAstNodeExpression offset) {
 		this.offset = offset;
 		this.name = name;
 	}
 
+	/**
+	 * Checks that the index is an integer and that the symbol exists and can be indexed.
+	 * The bounds of the array are not checked.
+	 *
+	 * @param tableOfCurrentScope the current scope for analysis
+	 * @throws TypeMismatchException      if the index is not an integer
+	 * @throws UnknownSymbolException     if no symbol with the given name exists
+	 * @throws IncorrectOperatorException if the symbol is not an array, string or constant array
+	 * @throws Exception                  if the analysis of the index fails
+	 **/
 	@Override
 	public void analyze(SymbolTable.Scope tableOfCurrentScope) throws Exception {
 		offset.analyze(tableOfCurrentScope);
@@ -56,6 +72,14 @@ public class ArrayUseNode implements IAstNodeExpression {
 		// TODO: check bounds if possible
 	}
 
+	/**
+	 * Generates code that loads the selected element onto the stack.
+	 * Array variables can be indexed by any expression, strings only by a compile-time constant.
+	 *
+	 * @param tableOfCurrentScope the current scope for code generation
+	 * @return list of instructions that load the element
+	 * @throws NotImplementedException if a string is indexed by a value known only at runtime
+	 **/
 	@Override
 	public List<Instruction<? extends Instruction.Par>> generate(SymbolTable.Scope tableOfCurrentScope) {
 		Symbol s = SymbolTable.SYMBOL_TABLE.getSymbol(tableOfCurrentScope, this.name);
