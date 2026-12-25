@@ -3,6 +3,8 @@ package cz.zcu;
 import cz.zcu.ast.ASTBuilder;
 import cz.zcu.ast.nodes.IAstNode;
 import cz.zcu.codegen.CodeGenerator;
+import cz.zcu.utils.Constants;
+import cz.zcu.utils.PrintHelper;
 import org.antlr.v4.runtime.*;
 import org.antlr.v4.runtime.misc.ParseCancellationException;
 import org.antlr.v4.runtime.tree.*;
@@ -12,6 +14,8 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.core.util.Loader;
 
 import javax.swing.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -42,7 +46,7 @@ public class Main {
         public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol,
                                 int line, int charPositionInLine,
                                 String msg, RecognitionException e) {
-            // Vyhození výjimky s přesným řádkem, pozicí a popisem chyby
+            // throw exception with the exact line, position and description of the err
             throw new ParseCancellationException("Error on line: " + line + " (character " + charPositionInLine + "): " + msg, e);
         }
     }
@@ -54,10 +58,45 @@ public class Main {
      * @throws Exception can throw exception if the compilation failed
      **/
     public static void main(String[] args) throws Exception {
+        if (args.length < Constants.MIN_NUMBER_OF_PARAMS) {
+            PrintHelper.noArguments();
+            return;
+        }
+
+        String fileName = null;
+
+        for (String arg : args) {
+            if (arg.equals("--eg")) {
+                PrintHelper.easterEgg();
+                return;
+            }
+
+            if (arg.endsWith(Constants.FILE_EXTENSION)) {
+                fileName = arg;
+                break;
+            }
+
+        }
+
+        if (fileName == null) {
+            PrintHelper.noPelFileGiven();
+            return;
+        }
+
+        if (!Files.isRegularFile(Path.of(fileName))) {
+            PrintHelper.fileNotExists();
+            return;
+        }
+
         // create a stream of the code from our code file
-		CharStream input;
-		if (args.length > 0) {
-			 input = CharStreams.fromStream(Loader.getResourceAsStream("Testsource.pel", Main.class.getClassLoader()));
+       // CharStream input = CharStreams.fromStream(Loader.getResourceAsStream(fileName,
+       //         Main.class.getClassLoader()));
+        CharStream input = CharStreams.fromPath(Path.of(fileName));
+
+
+		/*if (args.length > 0) {
+
+            input = CharStreams.fromStream(Loader.getResourceAsStream("Testsource.pel", Main.class.getClassLoader()));
 		} else {
 			input = CharStreams.fromString("""
 					Program HelloWorld;
@@ -75,7 +114,7 @@ public class Main {
                         var int sum := addNumbers(a, b);
                         writeln(sum);
 					}""");
-		}
+		} */
 
         // make a tokes from our input code
         CustomLangLexer lexer = new CustomLangLexer(input);

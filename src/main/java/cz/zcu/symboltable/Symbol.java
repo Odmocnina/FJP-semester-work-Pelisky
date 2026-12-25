@@ -2,7 +2,7 @@ package cz.zcu.symboltable;
 
 import cz.zcu.ast.nodes.IAstNode;
 
-/**
+/********************************************************
  * {@link SymbolTable} entries. Defines a symbol with everything needed to store it and analyze expressions using it.
  *
  * @param level      Level of symbol. (TODO: evaluate if actually necessary)
@@ -15,8 +15,9 @@ import cz.zcu.ast.nodes.IAstNode;
  *
  * @author Michael Hladky, Viktor Verner
  * @version 1.0
- */
+ ********************************************************/
 public record Symbol(int level, String identifier, SymbolType stype, int address, VarType vtype, IAstNode value) {
+
 	/**
 	 * Simpler constructor that sets level as 0 and has a more natural order of arguments.
 	 * Also includes a value field for constant symbols
