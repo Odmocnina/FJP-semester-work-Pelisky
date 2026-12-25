@@ -13,9 +13,9 @@ import java.util.*;
  * @version 1.0
  *******************************************************/
 public class SymbolTable {
-	// Potrebujeme vedet, v jake funkci, pripadne v jakem bloku, se nachazime - to zaobaluje Scope
-	// a pak teprve muzeme jednoznacne identifikovat, ktery symbol chceme
-	// TODO: mozna bychom se mohli vykaslat na tuhle toplevel mapu a rovnou presunout mapy dovnitr tridy Scope?
+	// We need to know which function or block we are currently in - this is what Scope encapsulates
+	// and only then can we unambiguously identify which symbol we want
+	// TODO: maybe we could drop this top-level map and move the maps directly into the Scope class?
 	private final Map<Scope, Map<String, Symbol>> symbolTable = new HashMap<>();
 
 	/** address of the first local variable in a stack frame: 3 slots of the frame header (SB, DB, PC), then the
@@ -55,12 +55,12 @@ public class SymbolTable {
 	}
 
 	/**
-	 * Zanoreni do vnitrniho scope/bloku. Tohle je verze pro pojmenovane scope, tzn. funkce a procedury.
-	 * Aktualizuje momentalni scope symbol table.
+	 * Enters an inner scope/block. This version is for named scopes, i.e. functions and procedures.
+	 * Updates the current scope of the symbol table.
 	 *
-	 * @param ID Libovolne unikatni ID, idealne tedy nazev funkce
-	 * @return Nove vytvoreny {@link Scope} pro pozdejsi navigaci v tabulce.
-	 */
+	 * @param ID any unique ID, ideally the name of the function
+	 * @return the newly created {@link Scope} for later navigation in the table
+	 **/
 	public Scope pushScope(String ID) {
 		var res = this.pushScope(this.currentScope, ID);
 		this.currentScope = res;
@@ -68,13 +68,13 @@ public class SymbolTable {
 	}
 
 	/**
-	 * Zanoreni do vnitrniho scope/bloku. Tohle je verze pro pojmenovane scope, tzn. funkce a procedury.
-	 * NEaktualizuje momentalni scope symbol table.
+	 * Enters an inner scope/block. This version is for named scopes, i.e. functions and procedures.
+	 * Does NOT update the current scope of the symbol table.
 	 *
-	 * @param scope Do ktereho {@link Scope} pridat novy zanoreny {@link Scope}
-	 * @param ID    Libovolne unikatni ID, idealne tedy nazev funkce
-	 * @return Nove vytvoreny {@link Scope} pro pozdejsi navigaci v tabulce.
-	 */
+	 * @param scope the {@link Scope} to which the new nested {@link Scope} is added
+	 * @param ID    any unique ID, ideally the name of the function
+	 * @return the newly created {@link Scope} for later navigation in the table
+	 **/
 	public Scope pushScope(Scope scope, String ID) {
 		var newscope = new Scope(scope, ID);
 		scope.children.add(newscope);
@@ -83,33 +83,33 @@ public class SymbolTable {
 	}
 
 	/**
-	 * Shorthand erze {@code pushScope} pro anonymni scope jako jsou bloky
-	 * Aktualizuje momentalne sledovany Scope.
+	 * Shorthand version of {@code pushScope} for anonymous scopes such as blocks.
+	 * Updates the currently tracked scope.
 	 *
-	 * @return Nove vytvoreny {@link Scope} pro pozdejsi navigaci v tabulce.
-	 */
+	 * @return the newly created {@link Scope} for later navigation in the table
+	 **/
 	public Scope pushScope() {
 		return this.pushScope("AnonBlock");
 	}
 
 	/**
-	 * Shorthand erze {@code pushScope} pro anonymni scope jako jsou bloky, akorat s explicitnim blokem
-	 * NEaktualizuje sledovany scope,
+	 * Shorthand version of {@code pushScope} for anonymous scopes such as blocks, but with an explicitly given scope.
+	 * Does NOT update the tracked scope.
 	 *
-	 * @return Nove vytvoreny {@link Scope} pro pozdejsi navigaci v tabulce.
-	 */
+	 * @return the newly created {@link Scope} for later navigation in the table
+	 **/
 	public Scope pushScope(Scope scope) {
 		return this.pushScope(scope, "AnonBlock");
 	}
 
 	/**
-	 * Vyskoci o uroven vys.
-	 * Je treba volat pouze pokud pouzivame funkce, ktere sleduji momentalni scope za nas.
-	 * Pokud pouzivame, zavolat vzdy kdyz vyskocime z bloku!
-	 * Je OK volat i pokud uz jsme v nejvyssim scope.
+	 * Moves one level up, to the parent scope.
+	 * Only needs to be called when using the methods that keep track of the current scope for us.
+	 * In that case, it must be called every time a block is exited!
+	 * It is safe to call even when already in the top-level scope.
 	 *
-	 * @return Vrati scope, ve kterem se tabulka nove nachazi.
-	 */
+	 * @return the scope the table is in after the move
+	 **/
 	public Scope popScope() {
 		if (this.currentScope == GLOBAL_SCOPE) {
 			return GLOBAL_SCOPE;
@@ -119,12 +119,12 @@ public class SymbolTable {
 	}
 
 	/**
-	 * Vrati {@link Symbol} z daneho scope. pripadne z rodicovskeho scope.
+	 * Returns the {@link Symbol} from the given scope, or from one of its parent scopes if it is not found there.
 	 *
-	 * @param scope Scope ve kterem zacit hledat a jehoz rodicovske scope budou take prohledavany
-	 * @param ID    Identifikator symbolu, ktery hledame
-	 * @return Bud nalezeny symbol, anebo {@code null}
-	 */
+	 * @param scope scope in which the search starts and whose parent scopes are also searched
+	 * @param ID    identifier of the requested symbol
+	 * @return the found symbol, or {@code null} if it does not exist
+	 **/
 	public Symbol getSymbol(Scope scope, String ID) {
 		var tmpscope = scope;
 		var scopesymbols = symbolTable.get(tmpscope);
@@ -144,12 +144,11 @@ public class SymbolTable {
 	}
 
 	/**
+	 * Returns the {@link Symbol} from the current scope, or from a parent scope if it is not found there.
 	 *
-	 * Vrati {@link Symbol} z momentalniho scope. pripadne z rodicovskeho scope.
-	 *
-	 * @param ID Identifikator chteneho symbolu
-	 * @return Bud nalezeny symbol, nebo {@code null}
-	 */
+	 * @param ID identifier of the requested symbol
+	 * @return the found symbol, or {@code null} if it does not exist
+	 **/
 	public Symbol getSymbol(String ID) {
 		return this.getSymbol(this.currentScope, ID);
 	}
@@ -220,10 +219,10 @@ public class SymbolTable {
 	}
 
 	/**
-	 * Vlozi do tabulky symbolu symbol do momentalniho Scope
+	 * Inserts a symbol into the current scope of the symbol table.
 	 *
-	 * @param symbol Symbol ktery vlozit
-	 */
+	 * @param symbol the symbol to insert
+	 **/
 	public void putSymbol(Symbol symbol) {
 		this.putSymbol(this.currentScope, symbol);
 	}
@@ -246,32 +245,66 @@ public class SymbolTable {
 
 
 	/**
-	 * Jednoducha trida pro vymezeni nejakeho scope. Slouzi jako prvni klic pro tabulku symbolu {@link SymbolTable}.
-	 * Nemelo by byt treba se ji zabyvat mimo potreby tridy {@link SymbolTable}.
-	 * Zamerne je nelze vytvaret externe, abych mohl pocitat s tim, ze vzdy budou zaznamenany v tabulce symbolu.
+	 * Simple class for defining a scope. Serves as the first key for the symbol table {@link SymbolTable}.
+	 * There should be no need to deal with it outside the needs of the {@link SymbolTable} class.
+	 * Instances intentionally cannot be created externally, so that they can be relied on to always be recorded in the
+	 * symbol table.
 	 */
 	public static class Scope {
+
+		/** name of the function or procedure this scope belongs to, or another unique ID of the scope **/
 		private final String funcname;
+
+		/** parent scope, {@code null} for the top-level scope **/
 		private final Scope parent;
+
+		/** scopes nested directly in this scope **/
 		private final List<Scope> children = new LinkedList<>();
 
+		/**
+		 * Creates a new scope. Does not add it to the children of the parent scope.
+		 *
+		 * @param parent   parent scope, or {@code null} if this is the top-level scope
+		 * @param funcname name of the function or another unique ID of the scope
+		 **/
 		protected Scope(Scope parent, String funcname) {
 			this.parent = parent;
 			this.funcname = funcname;
 		}
 
+		/**
+		 * Returns the name of this scope.
+		 *
+		 * @return name of the function or another unique ID of the scope
+		 **/
 		public String getFuncname() {
 			return funcname;
 		}
 
+		/**
+		 * Returns the parent scope.
+		 *
+		 * @return the parent scope, or {@code null} if this is the top-level scope
+		 **/
 		public Scope getParent() {
 			return parent;
 		}
 
+		/**
+		 * Finds a direct child scope by its name. Does not search deeper nested scopes.
+		 *
+		 * @param name name of the requested scope
+		 * @return the found scope, or {@code null} if it does not exist
+		 **/
 		public Scope getChild(String name) {
 			return children.stream().filter(s -> s.funcname.equals(name)).findFirst().orElse(null);
 		}
 
+		/**
+		 * Returns the text form of this scope, including its parent's name and all nested scopes.
+		 *
+		 * @return text form of the scope
+		 **/
 		@Override
 		public String toString() {
 			return "Scope{" +
@@ -293,11 +326,11 @@ public class SymbolTable {
 				var symbols = SYMBOL_TABLE.symbolTable.get(current);
 				if (symbols != null) {
 					for (Symbol s : symbols.values()) {
-						// check if the type of symbl is variable and if from the view of the current scope it isnt on
-						// negative address (if it is on negative adress its a parameter of method so its not counted as
-						// a local variable, so we dont cout it (var is supoosed to be stored on the stack on adress 3
-						// but the metohd voud count the params -> it would be stored on the stack on adress 3 +
-						// number_of_params)
+						// check if the type of symbol is variable and if from the view of the current scope it isn't on
+						// negative address (if it is on negative address it's a parameter of method so it's not counted
+						// as a local variable, so we don't count it (var is supposed to be stored on the stack on
+						// address 3 but the method would count the params -> it would be stored on the stack on address
+						// 3 + number_of_params)
 						if (s.stype() == Symbol.SymbolType.VARIABLE  && s.address() >= 0) {
 							count++;
 						} else if (s.stype() == Symbol.SymbolType.ARRAY) {

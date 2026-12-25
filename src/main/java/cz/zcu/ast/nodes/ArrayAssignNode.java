@@ -1,9 +1,7 @@
 package cz.zcu.ast.nodes;
 
-
 import cz.zcu.codegen.instructions.*;
 import cz.zcu.exceptions.IncorrectOperatorException;
-import cz.zcu.exceptions.NotImplementedException;
 import cz.zcu.exceptions.TypeMismatchException;
 import cz.zcu.symboltable.Symbol;
 import cz.zcu.symboltable.SymbolTable;

@@ -17,10 +17,10 @@ public class Constants {
     /** Extension of the Pelisky file **/
     public static final String FILE_EXTENSION = ".pel";
 
-    /** expected name of the write fuction **/
+    /** expected name of the write function **/
     public static final String WRITE_PROC = "writeln";
 
-    /** expected name of the read fuction **/
+    /** expected name of the read function **/
     public static final String READ_PROC = "read";
 
     /** expected name of the length method **/

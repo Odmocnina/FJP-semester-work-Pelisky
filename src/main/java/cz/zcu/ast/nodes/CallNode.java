@@ -207,7 +207,7 @@ public class CallNode implements IAstNodeExpression {
      * Returns the type of the expression. Also returns the type that the code should read when using read func.
      *
      * @return type of the expression
-     */
+     **/
     @Override
     public Symbol.VarType getExpressionResultType() {
         if (isRead()) {
@@ -218,6 +218,13 @@ public class CallNode implements IAstNodeExpression {
         return SymbolTable.SYMBOL_TABLE.getSymbol(this.identifierName).vtype();
     }
 
+    /**
+     * Returns the result of the expression
+     *
+     * @param scope scope where the expression is done
+     * @return the result of the expression
+     * @throws NotConstexprException when someone tries to optimize calling of something different from len operator
+     **/
     @Override
     public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
         if (Constants.LEN_PROC.equals(this.identifierName)) {

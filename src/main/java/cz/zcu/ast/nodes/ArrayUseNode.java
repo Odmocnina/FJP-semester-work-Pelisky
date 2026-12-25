@@ -10,14 +10,15 @@ import cz.zcu.utils.SemanticHelper;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
+/************************************************************************
  * Represents an array variable being dereferenced in code via the square bracket operator.
  * Hopefully could be reused in the future for strings as well.
  *
  * @author Michael Hladky, Viktor Verner
  * @version 1.0
- **/
+ ************************************************************************/
 public class ArrayUseNode implements IAstNodeExpression {
+
 	/**
 	 * Expression used to index into the array
 	 */
@@ -94,6 +95,11 @@ public class ArrayUseNode implements IAstNodeExpression {
 		}
 	}
 
+	/**
+	 * Gets the type of the result expression
+	 *
+	 * @return type of the result of the expression
+	 **/
 	@Override
 	public Symbol.VarType getExpressionResultType() {
 		if (this.type == null) {
@@ -105,6 +111,13 @@ public class ArrayUseNode implements IAstNodeExpression {
 		}
 	}
 
+	/**
+	 * Returns the result of the expression
+	 *
+	 * @param scope scope where the expression is done
+	 * @return the result of the expression
+	 * @throws NotConstexprException when the array operation was not used for a constant length
+	 **/
 	@Override
 	public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
 		Symbol s = SymbolTable.SYMBOL_TABLE.getSymbol(SymbolTable.GLOBAL_SCOPE, this.name);

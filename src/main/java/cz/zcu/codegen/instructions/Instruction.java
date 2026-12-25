@@ -62,7 +62,7 @@ public abstract sealed class Instruction<T extends Instruction.Par> permits CalI
 	 * Parameters can be: literal value, an enum op ops, an address (label) or zero
 	 *
 	 * @return Value of the parameter as {@link String}
-	 */
+	 **/
 	public sealed interface Par permits NumeralPar, OperationPar, AddressPar {
 		String getString();
 	}

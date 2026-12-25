@@ -27,6 +27,9 @@ public record OperationPar(OPS op) implements Instruction.Par {
 		UMIN, ADD, SUB, MUL, DIV, MOD, ODD, EQU, NEQ, LES, MEQ, MOR, LEQ
 	}
 
+	/**
+	 * Map mapping operations to our operations enum
+	 **/
 	private static final Map<String, OperationPar> optopar = Map.ofEntries(
 			Map.entry("+", new OperationPar(OPS.ADD)),
 			Map.entry("-", new OperationPar(OPS.SUB)),
@@ -41,6 +44,12 @@ public record OperationPar(OPS op) implements Instruction.Par {
 			Map.entry(">=", new OperationPar(OPS.MEQ))
 			);
 
+	/**
+	 * Get operation from char
+	 *
+	 * @param operator operator in String
+	 * @return enum of the operation
+	 **/
 	public static OperationPar fromcharacter(String operator) {
 		return optopar.get(operator);
 	}

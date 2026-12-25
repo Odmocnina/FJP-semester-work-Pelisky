@@ -7,7 +7,10 @@ package cz.zcu.codegen.instructions;
  * @version 1.0
  ******************************************/
 public final class DLodInstruction extends Instruction<NumeralPar> {
-	/** Constructor for the instruction */
+
+	/**
+	 * Constructor for the instruction
+	 **/
 	public DLodInstruction() {
 		super("PLD", 0, new NumeralPar(0));
 	}

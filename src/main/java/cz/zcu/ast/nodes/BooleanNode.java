@@ -51,11 +51,23 @@ public class BooleanNode implements IAstNodeExpression {
         return List.of(new LitInstruction(this.value ? 1 : 0));
     }
 
+    /**
+     * Gets the type of the result expression
+     *
+     * @return type of the result of the expression
+     **/
 	@Override
 	public Symbol.VarType getExpressionResultType() {
 		return Symbol.VarType.BOOL;
 	}
 
+    /**
+     * Returns the result of the expression
+     *
+     * @param scope scope where the expression is done
+     * @return the result of the expression
+     * @throws NotConstexprException not used here, just for polymorphism
+     **/
 	@Override
 	public ExpressionResult getResult(SymbolTable.Scope scope) throws NotConstexprException {
 		return new ExpressionResult(this.value);

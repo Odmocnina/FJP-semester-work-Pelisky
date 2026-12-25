@@ -8,7 +8,10 @@ package cz.zcu.codegen.instructions;
  * @version 1.0
  ******************************************/
 public final class DStorInstruction extends Instruction<NumeralPar> {
-	/** Constructor for the instruction */
+
+	/**
+	 * Constructor for the instruction
+	 **/
 	public DStorInstruction() {
 		super("PST", 0, new NumeralPar(0));
 	}

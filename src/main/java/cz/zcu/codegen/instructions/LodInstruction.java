@@ -9,6 +9,7 @@ import cz.zcu.symboltable.Symbol;
  * @version 1.0
  ******************************************/
 public final class LodInstruction extends Instruction<NumeralPar> {
+
 	/**
 	 * Shorthand for creating from a {@link cz.zcu.symboltable.Symbol}
 	 *
