@@ -14,7 +14,7 @@ import java.util.List;
  * Represents a program node in the abstract syntax tree (AST).
  * This node contains real value.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class RealNode implements IAstNodeExpression {

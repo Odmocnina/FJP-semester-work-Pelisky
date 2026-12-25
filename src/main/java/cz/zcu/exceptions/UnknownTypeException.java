@@ -3,7 +3,7 @@ package cz.zcu.exceptions;
 /********************************************
  * Exception thrown when a symbol is declared with a type that does not exist.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class UnknownTypeException extends CompilerException {

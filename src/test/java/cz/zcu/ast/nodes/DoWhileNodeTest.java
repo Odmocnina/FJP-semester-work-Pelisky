@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /********************************************
  * Tests of the do-while loop.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 class DoWhileNodeTest {

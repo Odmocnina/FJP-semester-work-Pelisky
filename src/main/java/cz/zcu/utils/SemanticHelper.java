@@ -7,7 +7,7 @@ import cz.zcu.symboltable.SymbolTable;
 /***************************************************
  * Helper class with helping methods for semantic check
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ***************************************************/
 public class SemanticHelper {

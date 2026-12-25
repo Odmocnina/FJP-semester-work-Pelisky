@@ -3,7 +3,7 @@ package cz.zcu.exceptions;
 /********************************************
  * Exception thrown when an operator, function or procedure gets a wrong number of parameters.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class InvalidNumberOfParametersException extends CompilerException {

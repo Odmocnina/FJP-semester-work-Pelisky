@@ -23,7 +23,7 @@ import java.util.Arrays;
 /********************************************
  * Main class of the program, includes main function that starts the compilation of Pelisky code
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class Main {
@@ -34,7 +34,7 @@ public class Main {
     /********************************************************
      * Class with helper method responsible for giving location of the error
      *
-     * @author Michael Hladky, Victor Verner
+     * @author Michael Hladky, Viktor Verner
      * @version 1.0
      ********************************************************/
     public static class ThrowingErrorListener extends BaseErrorListener {

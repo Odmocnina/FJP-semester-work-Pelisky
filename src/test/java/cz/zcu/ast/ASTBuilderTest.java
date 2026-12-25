@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /********************************************
  * Tests that the ASTBuilder creates the right nodes from the source code.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 class ASTBuilderTest {

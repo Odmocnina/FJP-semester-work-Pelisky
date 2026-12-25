@@ -3,7 +3,7 @@ package cz.zcu.utils;
 /**********************************************************
  * Class containing important constants for the program
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  **********************************************************/
 public class Constants {

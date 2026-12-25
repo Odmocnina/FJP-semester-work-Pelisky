@@ -3,7 +3,7 @@ package cz.zcu.codegen.instructions;
 /*******************************************
  * Abstract class for representing PL/0 instructions
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  *******************************************/
 public abstract sealed class Instruction<T extends Instruction.Par> permits CalInstruction, CondJumpInstruction, DLodInstruction, DStorInstruction, IntInstruction, JumpInstruction, LabelInstruction, LitInstruction, LodInstruction, OperationInstruction, ReadInstruction, RetInstruction, StoreInstruction, WriteInstruction {

@@ -15,7 +15,7 @@ import java.util.List;
  * Represents an identification node in the abstract syntax tree (AST).
  * This node contains the name of a variable or function. - this should just be variables only
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class IdentificationNode implements IAstNodeExpression {

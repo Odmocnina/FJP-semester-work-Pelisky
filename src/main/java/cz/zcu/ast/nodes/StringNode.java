@@ -15,7 +15,7 @@ import java.util.List;
  * Represents a string node in the abstract syntax tree (AST).
  * This node contains a string value.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class StringNode implements IAstNodeArrayLit {

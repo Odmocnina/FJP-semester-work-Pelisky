@@ -13,7 +13,7 @@ import java.util.List;
 /************************************************************
  * Represents one constant declaration in the abstract syntax tree (AST).
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ************************************************************/
 public class ConstDeclNode implements IAstNode {

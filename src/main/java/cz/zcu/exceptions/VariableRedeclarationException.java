@@ -4,7 +4,7 @@ package cz.zcu.exceptions;
  * Exception thrown when a name is declared more than once in the same scope.
  * Used for variables, parameters, procedures and functions.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class VariableRedeclarationException extends CompilerException {

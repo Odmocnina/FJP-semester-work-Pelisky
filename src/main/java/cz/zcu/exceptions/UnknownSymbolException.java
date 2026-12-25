@@ -4,7 +4,7 @@ package cz.zcu.exceptions;
  * Exception thrown when the compiled code uses a symbol that does not exist
  * in the current scope or any of its parent scopes.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class UnknownSymbolException extends CompilerException {

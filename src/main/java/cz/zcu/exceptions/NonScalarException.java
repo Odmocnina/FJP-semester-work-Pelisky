@@ -3,7 +3,7 @@ package cz.zcu.exceptions;
 /********************************************
  * Exception thrown when a non-scalar type (e.g. an array or a string) is used where only scalar types are allowed.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class NonScalarException extends CompilerException {

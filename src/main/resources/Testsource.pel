@@ -9,8 +9,11 @@ Code {
     var array-int-2 c := [1, 2];
     var int z := 0;
     z := len(a);
+    writeln(z);
     z := len(b);
+    writeln(z);
     z := len(c);
+    writeln(z);
 
 	for (H: 0 -> len(c)) do {
 		c[H] := 10;

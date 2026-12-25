@@ -15,7 +15,7 @@ import java.util.ArrayList;
  * Class for representing the code generator that creates code from a given AST tree, by going over it, so far only
  * string output
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  **************************************************************/
 public class CodeGenerator {

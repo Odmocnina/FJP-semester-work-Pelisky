@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Every program is compiled in a fresh class loader, so it gets its own copy of all static fields of the compiler
  * (SymbolTable.SYMBOL_TABLE, BlockNode, Label counters...) and the programs can't affect each other.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 class CompilerSamplesTest {

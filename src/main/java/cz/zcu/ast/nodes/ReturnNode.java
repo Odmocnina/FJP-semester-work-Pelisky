@@ -14,7 +14,7 @@ import java.util.List;
 /********************************************
  * AST node representing a return statement of a function
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class ReturnNode implements IAstNode {

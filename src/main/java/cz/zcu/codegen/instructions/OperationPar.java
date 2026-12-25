@@ -5,7 +5,7 @@ import java.util.Map;
 /******************************************
  * Class with enum and method for definition of operations
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ******************************************/
 public record OperationPar(OPS op) implements Instruction.Par {

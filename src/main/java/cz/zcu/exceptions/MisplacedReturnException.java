@@ -3,7 +3,7 @@ package cz.zcu.exceptions;
 /********************************************
  * Exception thrown when a return statement is used outside of a function.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class MisplacedReturnException extends CompilerException {

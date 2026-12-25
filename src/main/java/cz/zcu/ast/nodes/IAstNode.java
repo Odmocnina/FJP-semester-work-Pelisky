@@ -9,7 +9,7 @@ import java.util.List;
  * Interface representing a node in the abstract syntax tree (AST). Every node in the AST should implement this
  * interface to provide methods for semantic analysis and code generation.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public interface IAstNode {

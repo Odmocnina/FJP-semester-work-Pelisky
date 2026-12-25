@@ -15,7 +15,7 @@ import java.util.List;
 /********************************************
  * Represents a unary minus node in the abstract syntax tree (AST).
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class UnaryMinusNode implements IAstNodeExpression {

@@ -6,7 +6,7 @@ import java.util.List;
  * Interface for nodes that contain multiple sequential values, for example array and string literals.
  * They can be used to initialize arrays.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public interface IAstNodeArrayLit extends IAstNodeExpression {

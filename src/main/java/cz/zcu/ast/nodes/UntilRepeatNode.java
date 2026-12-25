@@ -13,7 +13,7 @@ import java.util.List;
  * This node contains the condition for the repeat loop and the body of commands to execute while the condition is
  * false.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class UntilRepeatNode implements IAstNode {

@@ -7,7 +7,7 @@ import java.util.Set;
 /*******************************************
  * Abstract class for representing Label
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  *******************************************/
 public class Label {

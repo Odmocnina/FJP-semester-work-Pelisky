@@ -5,7 +5,7 @@ package cz.zcu.codegen.instructions;
  *
  * @param par numeric value of the parameter
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public record NumeralPar(long par) implements Instruction.Par {

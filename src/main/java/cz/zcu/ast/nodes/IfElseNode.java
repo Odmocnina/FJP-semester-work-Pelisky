@@ -16,7 +16,7 @@ import java.util.List;
  * This node contains the condition, the block of commands to execute if the condition is true,
  * and an optional block of commands to execute if the condition is false.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class IfElseNode implements IAstNode {

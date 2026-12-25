@@ -3,7 +3,7 @@ package cz.zcu.codegen.instructions;
 /******************************************
  * Class for representing STO (store value in the stack) instruction
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ******************************************/
 public final class StoreInstruction extends Instruction<NumeralPar> {

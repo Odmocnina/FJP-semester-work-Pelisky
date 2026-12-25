@@ -13,7 +13,7 @@ import java.util.List;
  * an abstract syntax tree (AST) representation of the program. It extends the CustomLangBaseVisitor class and overrides
  * its visit methods to create specific AST nodes for different constructs in the language.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class ASTBuilder extends CustomLangBaseVisitor<IAstNode> {

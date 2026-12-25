@@ -3,7 +3,7 @@ package cz.zcu.codegen.instructions;
 /******************************************
  * Class for representing INT (allocation of memory) instruction
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ******************************************/
 public final class IntInstruction extends Instruction<NumeralPar> {

@@ -15,7 +15,7 @@ import java.util.List;
  * This node only holds the element expressions; the type and length of the array come from the declaration
  * (e.g. array-int-5) and are checked during analysis.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class ArrayLiteralNode implements IAstNodeArrayLit {

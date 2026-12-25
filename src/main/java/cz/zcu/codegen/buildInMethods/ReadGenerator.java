@@ -14,7 +14,7 @@ import java.util.List;
  * Behaves similarly to Pascal's read: leading whitespace is skipped, then the value is read
  * until the first character that does not belong to it (that character is consumed).
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ******************************************/
 public final class ReadGenerator {

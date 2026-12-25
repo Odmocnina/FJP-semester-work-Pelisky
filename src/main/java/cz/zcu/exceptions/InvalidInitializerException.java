@@ -3,7 +3,7 @@ package cz.zcu.exceptions;
 /********************************************
  * Exception thrown when a variable, constant or array is initialized with an invalid value.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class InvalidInitializerException extends CompilerException {

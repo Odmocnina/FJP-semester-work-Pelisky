@@ -18,7 +18,7 @@ import java.util.List;
  * Represents a function or procedure call in the abstract syntax tree (AST).
  * This node contains the name of the function or procedure being called and a list of arguments passed to it.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class CallNode implements IAstNodeExpression {

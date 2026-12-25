@@ -8,7 +8,7 @@ import java.util.List;
 /********************************************
  * A common interface for functions and procedures, i.e. nodes that can be called.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public interface IAstNodeCallable extends IAstNode {

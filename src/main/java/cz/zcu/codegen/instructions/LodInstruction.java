@@ -5,7 +5,7 @@ import cz.zcu.symboltable.Symbol;
 /******************************************
  * Class for representing LOD (load from memory) instruction
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ******************************************/
 public final class LodInstruction extends Instruction<NumeralPar> {

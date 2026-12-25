@@ -13,7 +13,7 @@ import java.util.List;
  * This node contains the name of the program and its code block. This is the declaration of the program name at the
  * beginning of the program, and the code block contains all the commands that are part of the program.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class ProgramNode implements IAstNode {

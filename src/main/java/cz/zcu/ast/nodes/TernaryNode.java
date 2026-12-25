@@ -18,7 +18,7 @@ import java.util.List;
  * Unlike the if-else statement, the ternary operator is an expression: exactly one of the two branches
  * is evaluated and its value is left on the stack as the result.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class TernaryNode implements IAstNodeExpression {

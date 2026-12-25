@@ -15,7 +15,7 @@ import java.util.List;
  * Represents a block of code in the abstract syntax tree (AST).
  * This node contains a list of statements that are part of the block.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class BlockNode implements IAstNode {

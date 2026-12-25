@@ -13,7 +13,7 @@ import java.util.List;
  * Represents an integer node in the abstract syntax tree (AST).
  * This node contains an integer value.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class IntegerNode implements IAstNodeExpression {

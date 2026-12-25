@@ -11,7 +11,7 @@ import java.util.List;
 /******************************************
  * Class for generating code for WriteLn built-in function
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ******************************************/
 public final class WriteLnGenerator {

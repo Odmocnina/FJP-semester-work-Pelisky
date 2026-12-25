@@ -8,7 +8,7 @@ import cz.zcu.symboltable.SymbolTable;
 /********************************************
  * Represents an expression in the abstract syntax tree (AST), i.e. a node that has a value and its type.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public interface IAstNodeExpression extends IAstNode {

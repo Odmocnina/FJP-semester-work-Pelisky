@@ -13,7 +13,7 @@ import java.util.List;
  * Behaves the same as in Python.
  * Returns the length of whatever array/string variable/constant it was given as an int.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ******************************************/
 public final class LenGenerator {

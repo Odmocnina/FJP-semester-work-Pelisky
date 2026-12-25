@@ -9,7 +9,7 @@ import java.util.*;
  * Class representing symbol table. It holds the state of current state of nesting with its subclass
  * {@link Scope}
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  *******************************************************/
 public class SymbolTable {

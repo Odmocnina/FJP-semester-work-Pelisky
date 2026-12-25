@@ -4,7 +4,7 @@ package cz.zcu.exceptions;
  * Exception thrown when an operator is used on something it does not support,
  * for example an array subscript on a variable that is not an array.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class IncorrectOperatorException extends CompilerException {

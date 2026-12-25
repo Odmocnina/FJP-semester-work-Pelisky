@@ -14,7 +14,7 @@ import java.util.List;
  * Represents a variable declaration node in the abstract syntax tree (AST).
  * This node contains the vtype, name, and optional assignment expression for a variable.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class VarDeclNode implements IAstNode {

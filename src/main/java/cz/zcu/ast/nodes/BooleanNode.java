@@ -13,7 +13,7 @@ import java.util.List;
  * Represents a boolean node in the abstract syntax tree (AST).
  * This node contains a boolean value.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class BooleanNode implements IAstNodeExpression {

@@ -6,7 +6,7 @@ import org.apache.logging.log4j.Logger;
 /**************************************
  * Class with static methods for printing messages
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  **************************************/
 public class PrintHelper {

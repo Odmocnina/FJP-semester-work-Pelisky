@@ -4,7 +4,7 @@ package cz.zcu.exceptions;
  * Base class for exceptions thrown by the compiler.
  * Used to distinguish errors in compiler's code from errors in the compiled source code.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class CompilerException extends RuntimeException {

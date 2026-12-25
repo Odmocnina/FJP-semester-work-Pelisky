@@ -5,7 +5,7 @@ package cz.zcu.exceptions;
  * It does not always mean an error in the compiled code, for example the optimization
  * catches it and leaves the expression to be evaluated at runtime.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public class NotConstexprException extends CompilerException {

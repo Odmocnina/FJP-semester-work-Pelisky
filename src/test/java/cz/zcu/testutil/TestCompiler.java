@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /********************************************
  * Helpers for the tests: parsing, compiling and running small programs.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public final class TestCompiler {

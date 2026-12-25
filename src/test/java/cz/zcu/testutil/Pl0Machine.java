@@ -10,7 +10,7 @@ import java.util.Map;
  * Behaves like the online simulator: the program ends with RET in the main frame (base 0),
  * REA with an empty input is an error, labels (lines starting with '@') are resolved to addresses.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 public final class Pl0Machine {

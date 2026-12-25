@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /********************************************
  * Tests of the node for using a variable or a constant.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 class IdentificationNodeTest {

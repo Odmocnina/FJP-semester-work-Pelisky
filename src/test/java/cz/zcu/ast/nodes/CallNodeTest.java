@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /********************************************
  * Tests of the procedure/function call node.
  *
- * @author Michael Hladky, Victor Verner
+ * @author Michael Hladky, Viktor Verner
  * @version 1.0
  ********************************************/
 class CallNodeTest {
