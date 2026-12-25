@@ -14,6 +14,7 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.core.util.Loader;
 
 import javax.swing.*;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -64,18 +65,33 @@ public class Main {
         }
 
         String fileName = null;
+        String outPath = null;
 
-        for (String arg : args) {
+        int i = 0;
+        while (i < args.length) {
+            String arg = args[i];
+
             if (arg.equals("--eg")) {
                 PrintHelper.easterEgg();
                 return;
             }
 
-            if (arg.endsWith(Constants.FILE_EXTENSION)) {
-                fileName = arg;
-                break;
+            if (arg.equals("--out")) {
+                // the next argument has to be the name of the output file
+                if (i + 1 >= args.length || args[i + 1].startsWith("--")) {
+                    logger.error("Missing file name after --out");
+                    return;
+                }
+                outPath = args[i + 1];
+                i += 2; // skip --out and the file name
+                continue;
             }
 
+            if (fileName == null && arg.endsWith(Constants.FILE_EXTENSION)) {
+                fileName = arg;
+            }
+
+            i++;
         }
 
         if (fileName == null) {
@@ -83,38 +99,15 @@ public class Main {
             return;
         }
 
-        if (!Files.isRegularFile(Path.of(fileName))) {
+        Path pathOfFile = Path.of(fileName);
+
+        if (!Files.isRegularFile(pathOfFile)) {
             PrintHelper.fileNotExists();
             return;
         }
 
         // create a stream of the code from our code file
-       // CharStream input = CharStreams.fromStream(Loader.getResourceAsStream(fileName,
-       //         Main.class.getClassLoader()));
-        CharStream input = CharStreams.fromPath(Path.of(fileName));
-
-
-		/*if (args.length > 0) {
-
-            input = CharStreams.fromStream(Loader.getResourceAsStream("Testsource.pel", Main.class.getClassLoader()));
-		} else {
-			input = CharStreams.fromString("""
-					Program HelloWorld;
-					
-                    Functions {
-                        addNumbers(a: int, b: int): int {
-                            var int result := +(a, b);
-                            return result;
-                        }
-                    }
-					
-					Code {
-						var int a := 5;
-                        var int b := 10;
-                        var int sum := addNumbers(a, b);
-                        writeln(sum);
-					}""");
-		} */
+        CharStream input = CharStreams.fromPath(pathOfFile);
 
         // make a tokes from our input code
         CustomLangLexer lexer = new CustomLangLexer(input);
@@ -143,7 +136,7 @@ public class Main {
             logger.info("Parsing finished!");
             logger.debug(tree.toStringTree());
 
-            // === grafic showing of the tree ===
+            // === graphic showing of the tree ===
 			if (args.length == 0) {
 				JFrame frame = new JFrame("Syntactic tree - CustomLang");
 				JPanel panel = new JPanel();
@@ -159,7 +152,16 @@ public class Main {
 
 			CodeGenerator codegen = new CodeGenerator();
 			var code = codegen.compile(mytree);
-			System.out.println(code);
+            if (outPath == null) {
+                System.out.println(code);
+            } else {
+                try {
+                    Files.writeString(Path.of(outPath), String.valueOf(code));
+                    logger.info("Code written to {}", outPath);
+                } catch (IOException e) {
+                    logger.error("Cannot write to output file {}: {}", outPath, e.toString());
+                }
+            }
 
 
 		} catch (ParseCancellationException e) {
